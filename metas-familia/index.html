@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metas da família 2027</title>
+<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, páginas para leitura, valores para dinheiro, horas para estudo e passos livres. Cada pessoa registra o progresso e acompanha barras semanais, mensais e totais. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15122a);--ink:light-dark(#1d1a3a,#f4f1ff);--soft:light-dark(#f5f3fb,#211d3c);
+--line:light-dark(#e3e0ef,#38325d);--mute:light-dark(#57526f,#b8b3d4);--card:light-dark(#ffffff,#1b1834);
+--red:#ff5a36;--deep:#1d1a3a;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.top{background:var(--red);color:var(--deep);position:relative;overflow:hidden}
+.top .wrap{position:relative;padding-top:28px;padding-bottom:20px}
+.conf{position:absolute;top:0;right:0;width:min(55%,640px);height:100%;pointer-events:none}@media(max-width:600px){.conf{width:45%;height:60%}}
+.year{font:700 clamp(64px,15vw,150px)/.9 Unbounded,sans-serif;margin:0;letter-spacing:-.03em}
+.top h1{font:500 clamp(22px,3.4vw,34px)/1.1 Unbounded,sans-serif;margin:10px 0 4px}
+.top p{margin:0 0 18px;max-width:60ch;font-weight:500}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--deep);background:transparent;color:var(--deep);font-weight:600;display:flex;align-items:center;gap:8px}
+.tabs button[aria-current=true]{background:var(--deep);color:#fff}
+.tabs .dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.tabs .add{border-style:dashed}
+main{padding:28px 0 60px}
+.status{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:14px}
+.status:empty{display:none}
+h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.head .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+:root:not([data-theme=light]) .pri{background:light-dark(var(--deep),var(--sun));color:light-dark(#fff,var(--deep));border-color:light-dark(var(--deep),var(--sun))}
+.link{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--mute);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.danger{color:#d23a17;border-color:#f2b5a6}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;border-top:6px solid var(--c)}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:13px;font-weight:600;color:var(--mute)}
+.card h3{font:700 20px/1.2 Inter,sans-serif;margin:-6px 0 0}
+.info{margin:-6px 0 0;color:var(--mute);font-size:14px}
+.bar .bl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar b{font-weight:600}
+.tr{height:12px;border-radius:99px;background:var(--soft);margin-top:4px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .4s}
+.done{color:var(--ink);background:var(--sun);border-radius:6px;padding:0 6px;font-size:13px;font-weight:700;color:var(--deep)}
+.tip{margin:0;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}
+.log{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.log input{width:120px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.mark{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--c);background:transparent;font-weight:700}
+.mark[aria-pressed=true]{background:var(--c);color:#fff}
+.recent{font-size:13px;color:var(--mute);margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.steps li{display:flex;align-items:center;gap:10px;min-height:40px}
+.steps input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:none}
+.steps label{flex:1;cursor:pointer}
+.steps .x{border:0;background:none;color:var(--mute);width:36px;height:36px;font-size:20px;border-radius:8px}
+.steps .ok label{text-decoration:line-through;color:var(--mute)}
+.addstep{display:flex;gap:8px}
+.addstep input{flex:1;min-height:44px;border:1.5px dashed var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.sub{font-size:13px;font-weight:700;color:var(--mute);margin:4px 0 -4px}
+.empty{background:var(--soft);border-radius:20px;padding:clamp(20px,4vw,40px);text-align:left}
+.empty p{max-width:60ch}
+.starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fam{cursor:pointer;text-align:left;font:inherit}
+.fam .big{font:700 40px/1 Unbounded,sans-serif}
+.mini{display:grid;gap:8px}
+.mini .bar .bl{font-size:13px}
+.mini .tr{height:8px}
+.modal{position:fixed;inset:0;background:rgba(15,12,35,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);color:var(--ink);border-radius:22px;width:min(600px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:22px}
+@media(min-width:640px){.modal{align-items:center}}
+.sheet h2{font-size:22px;margin-bottom:16px}
+.sheet form{display:grid;gap:14px}
+.sheet label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.sheet input,.sheet textarea{min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;font-weight:400}
+.sheet textarea{min-height:96px;resize:vertical}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;border:0;margin:0;padding:0}
+.types legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.types label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer;font-weight:500}
+.types input{min-height:0;width:18px;height:18px;accent-color:var(--red)}
+.types label:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);font-weight:700}
+.micro{background:var(--soft);border-radius:16px;padding:14px;display:grid;gap:12px}
+.micro h3{margin:0;font:700 16px/1.2 Unbounded,sans-serif}
+.micro p{margin:-6px 0 0;font-size:14px;color:var(--mute)}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
+.toast:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="conf" aria-hidden="true" viewBox="700 0 500 300" preserveAspectRatio="xMaxYMin meet">
+<g fill="#ffd23f"><circle cx="1080" cy="60" r="10"/><circle cx="900" cy="140" r="6"/><circle cx="1150" cy="250" r="8"/><rect x="980" y="40" width="22" height="9" rx="3" transform="rotate(30 990 44)"/><rect x="1120" y="160" width="26" height="10" rx="3" transform="rotate(-25 1130 165)"/><rect x="820" y="60" width="18" height="8" rx="3" transform="rotate(60 830 64)"/></g>
+<g fill="#fff"><circle cx="1010" cy="200" r="7"/><circle cx="760" cy="30" r="5"/><rect x="1050" y="110" width="20" height="8" rx="3" transform="rotate(-50 1060 114)"/><rect x="870" y="230" width="24" height="9" rx="3" transform="rotate(15 880 234)"/></g>
+<g fill="#1d1a3a"><circle cx="950" cy="90" r="5"/><rect x="1170" y="90" width="20" height="8" rx="3" transform="rotate(40 1180 94)"/><circle cx="800" cy="180" r="4"/></g>
+</svg>
+<div class="wrap">
+<p class="year">2027</p>
+<h1>Metas da família</h1>
+<p>Cada pessoa escolhe suas metas para o ano e divide cada uma em micro metas: por semana, por mês, por página, por passo.</p>
+<nav class="tabs" id="tabs" aria-label="Pessoas da família"></nav>
+</div>
+</header>
+<main class="wrap">
+<p class="status" id="status" role="status"></p>
+<div id="view"><p class="status">Carregando as metas…</p></div>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const COLORS=['#ff5a36','#2f6fde','#8a3ffc','#e0388c','#0f9b8e','#d98a00','#5b6b7a'];
+const TYPES={
+ habit:{n:'Exercício ou hábito',ex:'Fazer academia',u:['vez','vezes'],hint:'Quantas vezes você quer fazer? Cada dia que fizer, marque no app.',
+  f:[['week','Vezes por semana',3],['month','Vezes por mês',12],['min','Minutos por vez (opcional)','']],re:/academia|treino|treinar|malhar|corr|caminh|nadar|natação|pedal|bike|yoga|pilates|exerc|dançar|futebol|medita|beber água|acordar/i},
+ reading:{n:'Leitura',ex:'Ler o livro Dom Casmurro',u:['página','páginas'],hint:'Divida o livro em páginas. Registre quantas leu em cada dia.',
+  f:[['total','Total de páginas do livro',''],['day','Páginas por dia',10],['week','Páginas por semana',''],['end','Terminar até','','date']],re:/\bler\b|livro|leitura|bíblia|biblia|páginas/i},
+ money:{n:'Dinheiro',ex:'Juntar dinheiro para a viagem',u:['real','reais'],hint:'Quanto juntar no total e quanto guardar por mês.',
+  f:[['total','Valor total (R$)',''],['month','Guardar por mês (R$)','']],re:/juntar|economi|guardar|poupar|dinheiro|dívida|divida|investir|r\$/i},
+ study:{n:'Estudo',ex:'Estudar inglês',u:['hora','horas'],hint:'Quantas horas de estudo? Registre as horas de cada dia.',
+  f:[['week','Horas por semana',3],['month','Horas por mês',''],['total','Horas no ano','']],re:/estud|curso|aprender|inglês|ingles|espanhol|idioma|vestibular|enem|concurso|violão|piano|tocar/i},
+ custom:{n:'Outra meta',ex:'Viajar em família',u:['',''],hint:'Quebre a meta em passos menores e vá marcando.',f:[]}
+};
+const S={members:{},goals:{}};
+let db=null,mode='wait',loaded={members:false,goals:false},view='family',editing=null,pendingRender=false;
+const LS='metas-familia-2027';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const weekStart=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const monthStart=()=>today().slice(0,8)+'01';
+const yearStart=()=>today().slice(0,4)+'-01-01';
+const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const sum=(g,from)=>(g.log||[]).filter(e=>e.d>=from).reduce((a,e)=>a+(+e.v||0),0);
+function fmt(v,type){
+ if(type==='money')return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const u=(TYPES[type]||TYPES.custom).u,n=Math.round(v*10)/10;
+ return n.toLocaleString('pt-BR')+(u[0]?' '+(n===1?u[0]:u[1]):'');
+}
+function toast(t){const el=$('toast');el.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>el.textContent='',3500)}
+
+/* ---------- armazenamento ---------- */
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.members=j.members||{};S.goals=j.goals||{}}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const chain={};
+function write(k,fn){chain[k]=(chain[k]||Promise.resolve()).then(fn).catch(()=>toast('Não foi possível salvar. Peça ao dono do app acesso para editar.'))}
+function put(col,obj){S[col][obj.id]=obj;render(true);if(mode==='db')write(col+'/'+obj.id,()=>db.doc(col+'/'+obj.id).set(obj));else saveLocal()}
+function drop(col,id){delete S[col][id];if(mode==='db')write(col+'/'+id,()=>db.doc(col+'/'+id).delete());else saveLocal()}
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- cálculo ---------- */
+function bars(g){
+ const f=g.f||{},out=[];
+ for(const[k,l,from]of[['day','Hoje',today()],['week','Esta semana',weekStart()],['month','Este mês',monthStart()],['total','No total','']]){
+  const goal=+f[k];if(goal>0)out.push({l,v:sum(g,from),goal,type:g.type});
+ }
+ if(g.type!=='custom'&&!(+f.total>0))out.push({l:'No ano',v:sum(g,yearStart()),goal:0,type:g.type});
+ const st=g.steps||[];
+ if(st.length)out.push({l:'Micro metas',v:st.filter(s=>s.done).length,goal:st.length,txt:st.filter(s=>s.done).length+' de '+st.length});
+ return out;
+}
+function ratio(g){const b=bars(g).filter(x=>x.goal>0);const main=['No total','Este mês','Esta semana','Hoje','Micro metas'].map(l=>b.find(x=>x.l===l)).find(Boolean);return main?Math.min(1,main.v/main.goal):0}
+function tip(g){
+ const f=g.f||{};
+ if(g.type==='reading'&&+f.total>0){
+  const left=+f.total-sum(g,'');
+  if(left<=0)return 'Livro concluído. Que tal escolher o próximo?';
+  if(f.end){const d=daysBetween(today(),f.end)+1;if(d>0)return 'Faltam '+left+' páginas. Para terminar até '+br(f.end)+', leia cerca de '+Math.ceil(left/d)+' por dia.';return 'O prazo de '+br(f.end)+' passou. Faltam '+left+' páginas: defina um novo prazo.'}
+  if(+f.day>0)return 'Faltam '+left+' páginas: cerca de '+Math.ceil(left/+f.day)+' dias no seu ritmo.';
+ }
+ if(g.type==='money'&&+f.total>0&&+f.month>0){const left=+f.total-sum(g,'');if(left>0)return 'Faltam '+fmt(left,'money')+': cerca de '+Math.ceil(left/+f.month)+' meses guardando '+fmt(+f.month,'money')+'.';return 'Valor alcançado!'}
+ return '';
+}
+
+/* ---------- render ---------- */
+function render(force){
+ const a=document.activeElement;
+ if(!force&&a&&$('view').contains(a)&&a.matches('input:not([type=checkbox]),textarea')&&a.value){pendingRender=true;return}
+ pendingRender=false;
+ renderTabs();
+ const v=$('view');
+ if(mode==='wait'||(mode==='db'&&!(loaded.members&&loaded.goals))){v.innerHTML='<p class="status">Carregando as metas…</p>';return}
+ const ms=members();
+ if(view!=='family'&&!S.members[view])view='family';
+ v.innerHTML=view==='family'?family(ms):person(S.members[view]);
+}
+const members=()=>Object.values(S.members).sort((a,b)=>(a.created||0)-(b.created||0));
+const goalsOf=id=>Object.values(S.goals).filter(g=>g.member===id).sort((a,b)=>(a.created||0)-(b.created||0));
+function renderTabs(){
+ $('tabs').innerHTML='<button data-a="view" data-id="family" aria-current="'+(view==='family')+'">Família</button>'+
+ members().map(m=>'<button data-a="view" data-id="'+esc(m.id)+'" aria-current="'+(view===m.id)+'" style="--c:'+esc(m.color)+'"><span class="dot"></span>'+esc(m.name)+'</button>').join('')+
+ '<button class="add" data-a="addMember">+ Pessoa</button>';
+}
+function barHtml(b,c){
+ if(!b.goal)return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+fmt(b.v,b.type)+'</b></div></div>';
+ const p=Math.min(100,Math.round(b.v/b.goal*100));
+ const t=b.txt||(fmt(b.v,b.type)+' de '+fmt(b.goal,b.type));
+ return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+(p>=100?'<span class="done">Concluído</span> ':'')+t+'</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>';
+}
+function family(ms){
+ if(!ms.length)return '<div class="empty"><h2>Quem vai ter metas em 2027?</h2><p>Comece adicionando as pessoas da família. Depois, cada uma escolhe suas metas e as divide em micro metas.</p><button class="btn pri" data-a="addMember">Adicionar a primeira pessoa</button></div>';
+ return '<div class="head"><h2>Como a família está indo</h2></div><div class="grid">'+ms.map(m=>{
+  const gs=goalsOf(m.id),avg=gs.length?Math.round(gs.reduce((a,g)=>a+ratio(g),0)/gs.length*100):0;
+  return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+'</span></div>'+
+  (gs.length?'<div><span class="big">'+avg+'%</span> <span class="tag">de progresso médio</span></div><div class="mini">'+gs.map(g=>{const p=Math.round(ratio(g)*100);return '<div class="bar"><div class="bl"><span>'+esc(g.title)+'</span><b>'+p+'%</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>':'<p class="info" style="margin:0">Ainda sem metas. Toque para criar.</p>')+'</button>';
+ }).join('')+'</div>';
+}
+function person(m){
+ const gs=goalsOf(m.id);
+ let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn pri" data-a="newGoal">+ Nova meta</button></div></div>';
+ if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, páginas por dia, valor por mês, horas de estudo ou passos.</p><div class="starts">'+
+  [['habit','Fazer academia'],['reading','Ler um livro'],['money','Juntar dinheiro'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
+ return h+'<div class="grid">'+gs.map(g=>goalCard(g,m)).join('')+'</div>';
+}
+function goalCard(g,m){
+ const t=TYPES[g.type]||TYPES.custom,f=g.f||{},id=esc(g.id),log=g.log||[];
+ const info=[];
+ if(g.type==='habit'&&+f.min>0)info.push(f.min+' minutos por vez');
+ if(g.type==='reading'&&f.end)info.push('Terminar até '+br(f.end));
+ const tp=tip(g);
+ let ctrl='';
+ if(g.type==='habit'){const on=log.some(e=>e.d===today());ctrl='<div class="log"><button class="mark" data-a="toggleToday" data-id="'+id+'" aria-pressed="'+on+'">'+(on?'✓ Feito hoje':'Marcar hoje como feito')+'</button></div>'}
+ else if(g.type!=='custom')ctrl='<form class="log" data-a="logAmount" data-id="'+id+'"><input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="'+(g.type==='reading'?'Páginas':g.type==='money'?'R$':'Horas')+'" aria-label="Quanto você fez hoje"><button class="btn">Registrar hoje</button></form>';
+ const rec=log.slice(-3).reverse().map(e=>br(e.d)+(g.type==='habit'?'':' · '+fmt(+e.v,g.type))).join('  |  ');
+ const st=g.steps||[];
+ return '<article class="card" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
+ (info.length?'<p class="info">'+esc(info.join(' · '))+'</p>':'')+
+ bars(g).filter(b=>b.l!=='Micro metas').map(b=>barHtml(b)).join('')+
+ (tp?'<p class="tip">'+esc(tp)+'</p>':'')+ctrl+
+ (log.length?'<p class="recent">Últimos registros: '+esc(rec)+' <button class="link" style="min-height:0;padding:0 4px" data-a="undo" data-id="'+id+'">desfazer último</button></p>':'')+
+ '<p class="sub">Micro metas'+(st.length?' · '+st.filter(s=>s.done).length+' de '+st.length:'')+'</p>'+
+ (st.length?'<div class="tr" style="margin-top:0"><i style="width:'+Math.round(st.filter(s=>s.done).length/st.length*100)+'%"></i></div>':'')+
+ '<ul class="steps">'+st.map((s,i)=>'<li class="'+(s.done?'ok':'')+'"><input type="checkbox" id="st-'+id+'-'+i+'" data-a="step" data-id="'+id+'" data-i="'+i+'"'+(s.done?' checked':'')+'><label for="st-'+id+'-'+i+'">'+esc(s.t)+'</label><button class="x" data-a="delStep" data-id="'+id+'" data-i="'+i+'" aria-label="Remover micro meta">×</button></li>').join('')+'</ul>'+
+ '<form class="addstep" data-a="addStep" data-id="'+id+'"><input id="ns-'+id+'" placeholder="Nova micro meta" aria-label="Nova micro meta"><button class="btn">Adicionar</button></form></article>';
+}
+
+/* ---------- modais ---------- */
+function openModal(html){$('sheet').innerHTML=html;$('modal').hidden=false;setTimeout(()=>{if($('sheet').contains(document.activeElement))return;const i=$('sheet').querySelector('input:not([type=radio]),textarea');i&&i.focus()},30)}
+function closeModal(){$('modal').hidden=true;$('sheet').innerHTML='';editing=null;if(pendingRender)render(true)}
+function memberModal(m){
+ editing={kind:'member',id:m&&m.id};
+ openModal('<h2>'+(m?'Editar pessoa':'Nova pessoa da família')+'</h2><form id="mf"><label>Nome<input id="m-name" maxlength="30" required value="'+esc(m?m.name:'')+'" placeholder="Ex.: Mãe, Pedro, Vó Lúcia"></label>'+
+ '<div class="row">'+(m?'<button type="button" class="btn danger" id="m-del" style="margin-right:auto">Remover pessoa</button>':'')+'<button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>');
+}
+function fieldsHtml(type,f){
+ const t=TYPES[type];
+ return '<h3>Micro metas</h3><p>'+t.hint+'</p>'+(t.f.length?'<div class="two">'+t.f.map(([k,l,d,kind])=>'<label>'+l+'<input id="f-'+k+'" type="'+(kind||'number')+'" '+(kind?'':'inputmode="decimal" min="0" step="any" ')+'value="'+esc(f&&f[k]!=null?f[k]:d)+'"></label>').join('')+'</div>':'');
+}
+function goalModal(g,preset){
+ const type=g?g.type:(preset&&preset.type)||'habit';
+ editing={kind:'goal',id:g&&g.id,typed:!!g||!!(preset&&preset.type)};
+ const m=S.members[g?g.member:view];
+ openModal('<h2>'+(g?'Editar meta':'Nova meta de '+esc(m?m.name:''))+'</h2><form id="gf">'+
+ '<label>Qual é a meta?<input id="g-title" required maxlength="80" value="'+esc(g?g.title:(preset&&preset.title)||'')+'" placeholder="Ex.: Fazer academia, Ler um livro"></label>'+
+ '<fieldset class="types"><legend>Tipo de meta</legend>'+Object.entries(TYPES).map(([k,t])=>'<label><input type="radio" name="gt" value="'+k+'"'+(k===type?' checked':'')+'>'+t.n+'</label>').join('')+'</fieldset>'+
+ '<div class="micro" id="g-fields">'+fieldsHtml(type,g&&g.f)+'</div>'+
+ '<label>Passos extras (opcional, um por linha)<textarea id="g-steps" placeholder="Ex.: Matricular na academia&#10;Comprar tênis">'+esc(g?(g.steps||[]).map(s=>s.t).join('\n'):'')+'</textarea></label>'+
+ '<div class="row">'+(g?'<button type="button" class="btn danger" id="g-del" style="margin-right:auto">Excluir meta</button>':'')+'<button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar meta</button></div></form>');
+}
+function setType(type){
+ const cur=$('sheet').querySelector('input[name=gt]:checked');if(cur&&cur.value===type)return;
+ const r=$('sheet').querySelector('input[name=gt][value='+type+']');if(r){r.checked=true;$('g-fields').innerHTML=fieldsHtml(type)}
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+ if(e.target===$('modal')||e.target.closest('[data-close]'))return closeModal();
+ const del=e.target.closest('#m-del,#g-del');
+ if(del){
+  if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Toque de novo para confirmar';return}
+  if(del.id==='m-del'){const id=editing.id;goalsOf(id).forEach(g=>drop('goals',g.id));drop('members',id);view='family';toast('Pessoa removida.')}
+  else{drop('goals',editing.id);toast('Meta excluída.')}
+  closeModal();render(true);return;
+ }
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM'||b.type==='checkbox')return;
+ const a=b.dataset.a,id=b.dataset.id,g=id&&S.goals[id];
+ if(a==='view'){view=id;render(true);window.scrollTo({top:0})}
+ else if(a==='addMember')memberModal();
+ else if(a==='editMember')memberModal(S.members[id]);
+ else if(a==='newGoal')goalModal(null,{type:b.dataset.type,title:b.dataset.title});
+ else if(a==='editGoal'&&g)goalModal(g);
+ else if(a==='toggleToday'&&g){const n=clone(g),t=today();n.log=n.log||[];const i=n.log.findIndex(x=>x.d===t);if(i>=0)n.log.splice(i,1);else{n.log.push({d:t,v:1});toast('Muito bem! Registrado.')}put('goals',n)}
+ else if(a==='undo'&&g){const n=clone(g);(n.log||[]).pop();put('goals',n)}
+ else if(a==='delStep'&&g){const n=clone(g);n.steps.splice(+b.dataset.i,1);put('goals',n)}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.a==='step'){const g=S.goals[t.dataset.id];if(!g)return;const n=clone(g);n.steps[+t.dataset.i].done=t.checked;put('goals',n);if(t.checked&&n.steps.every(s=>s.done))toast('Todas as micro metas concluídas!')}
+ if(t.name==='gt'){editing.typed=true;$('g-fields').innerHTML=fieldsHtml(t.value)}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='g-title'&&editing&&!editing.typed){const v=e.target.value;for(const[k,t]of Object.entries(TYPES))if(t.re&&t.re.test(v)){setType(k);break}}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ if(f.id==='mf'){
+  const name=$('m-name').value.trim();if(!name)return;
+  const old=editing.id&&S.members[editing.id];
+  const m=old?{...clone(old),name}:{id:uid(),name,color:COLORS[Object.keys(S.members).length%COLORS.length],created:Date.now()};
+  if(!old)view=m.id;closeModal();put('members',m);return;
+ }
+ if(f.id==='gf'){
+  const title=$('g-title').value.trim();if(!title)return;
+  const type=$('sheet').querySelector('input[name=gt]:checked').value;
+  const fv={};for(const[k,,,kind]of TYPES[type].f){const v=$('f-'+k).value;if(v!=='')fv[k]=kind?v:+v}
+  const old=editing.id&&S.goals[editing.id];
+  const prev=old?old.steps||[]:[];
+  const steps=$('g-steps').value.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,done:!!(prev.find(p=>p.t===t)||{}).done}));
+  const g=old?{...clone(old),title,type,f:fv,steps}:{id:uid(),member:view,title,type,f:fv,steps,log:[],created:Date.now()};
+  closeModal();put('goals',g);toast(old?'Meta atualizada.':'Meta criada! Agora é só registrar o progresso.');return;
+ }
+ const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
+ if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const n=clone(g);n.log=n.log||[];n.log.push({d:today(),v});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type)+'.')}
+ if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+$('view').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},0));
+
+/* ---------- início ---------- */
+function useLocal(note){mode='local';loadLocal();$('status').textContent=note;render(true)}
+const timer=setTimeout(()=>{if(mode==='wait')useLocal('As metas estão sendo salvas só neste aparelho. Abra pelo link do app para compartilhar com a família.')},10000);
+function sub(col){
+ db.collection(col).onSnapshot(snap=>{
+  const o={};for(const d of snap.docs){const v=d.data();if(v&&v.id)o[v.id]=v}
+  S[col]=o;loaded[col]=true;render();
+ },()=>{$('status').textContent='Não foi possível carregar as metas agora. Tente recarregar a página.'});
+}
+renderTabs();
+(async()=>{
+ try{
+  const d=window.claude&&await window.claude.use('db');
+  if(d){clearTimeout(timer);db=d;mode='db';loaded={members:false,goals:false};S.members={};S.goals={};$('status').textContent='';render(true);sub('members');sub('goals')}
+  else if(mode==='wait'){clearTimeout(timer);useLocal('As metas estão sendo salvas só neste aparelho.')}
+ }catch(err){clearTimeout(timer);if(mode==='wait')useLocal('As metas estão sendo salvas só neste aparelho.')}
+})();
+}
+</script>
+</body>
+</html>
