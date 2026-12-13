@@ -4,36 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metas da família 2027</title>
-<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, quilômetros e treinos para corrida, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e os outros curtem, comentam e deixam incentivos num mural da família. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
+<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, quilômetros e treinos para corrida, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e os outros curtem, comentam e deixam incentivos num mural da família. Lembra um rastreador de hábitos ou planner de metas, divertido e colorido, com confetes. Cada pessoa escolhe um de três estilos: Pop Tangerina (laranja e roxo), Algodão-doce (degradê rosa e lilás) ou Pop Elétrico (azul e verde-limão).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DynaPuff:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#15122a);--ink:light-dark(#1d1a3a,#f4f1ff);--soft:light-dark(#f5f3fb,#211d3c);
 --line:light-dark(#e3e0ef,#38325d);--mute:light-dark(#57526f,#b8b3d4);--card:light-dark(#ffffff,#1b1834);
---red:#ff5a36;--deep:#1d1a3a;--sun:#ffd23f}
+--red:#ff5a36;--deep:#1d1a3a;--sun:#ffd23f;--hbg:var(--red);--hink:var(--deep);--tabcur:#fff;--onred:#fff;--fd:"Bricolage Grotesque",sans-serif;--fb:Figtree,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-.top{background:var(--red);color:var(--deep);position:relative;overflow:hidden}
+.top{background:var(--hbg);color:var(--hink);position:relative;overflow:hidden}
 .top .wrap{position:relative;padding-top:28px;padding-bottom:20px}
 .conf{position:absolute;top:0;right:0;width:min(55%,640px);height:100%;pointer-events:none}@media(max-width:600px){.conf{width:45%;height:60%}}
-.year{font:700 clamp(64px,15vw,150px)/.9 Unbounded,sans-serif;margin:0;letter-spacing:-.03em}
-.top h1{font:500 clamp(22px,3.4vw,34px)/1.1 Unbounded,sans-serif;margin:10px 0 4px}
+.year{font:700 clamp(64px,15vw,150px)/.9 var(--fd);margin:0;letter-spacing:-.03em}
+.top h1{font:500 clamp(22px,3.4vw,34px)/1.1 var(--fd);margin:10px 0 4px}
 .top p{margin:0 0 18px;max-width:60ch;font-weight:500}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
-.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--deep);background:transparent;color:var(--deep);font-weight:600;display:flex;align-items:center;gap:8px}
-.tabs button[aria-current=true]{background:var(--deep);color:#fff}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--hink);background:transparent;color:var(--hink);font-weight:600;display:flex;align-items:center;gap:8px}
+.tabs button[aria-current=true]{background:var(--hink);color:var(--tabcur)}
 .tabs .dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .tabs .add{border-style:dashed}
 main{padding:28px 0 60px}
 .status{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:14px}
 .status:empty{display:none}
-h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
+h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .head .acts{display:flex;gap:8px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
@@ -45,7 +45,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;border-top:6px solid var(--c)}
 .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-size:13px;font-weight:600;color:var(--mute)}
-.card h3{font:700 20px/1.2 Inter,sans-serif;margin:-6px 0 0}
+.card h3{font:700 20px/1.2 var(--fb);margin:-6px 0 0}
 .info{margin:-6px 0 0;color:var(--mute);font-size:14px}
 .bar .bl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .bar b{font-weight:600}
@@ -72,7 +72,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .empty p{max-width:60ch}
 .starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .fam{cursor:pointer;text-align:left;font:inherit}
-.fam .big{font:700 40px/1 Unbounded,sans-serif}
+.fam .big{font:700 40px/1 var(--fd)}
 .mini{display:grid;gap:8px}
 .mini .bar .bl{font-size:13px}
 .mini .tr{height:8px}
@@ -91,7 +91,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .types input{min-height:0;width:18px;height:18px;accent-color:var(--red)}
 .types label:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);font-weight:700}
 .micro{background:var(--soft);border-radius:16px;padding:14px;display:grid;gap:12px}
-.micro h3{margin:0;font:700 16px/1.2 Unbounded,sans-serif}
+.micro h3{margin:0;font:700 16px/1.2 var(--fd)}
 .micro p{margin:-6px 0 0;font-size:14px;color:var(--mute)}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -117,9 +117,9 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .mural>p{color:var(--mute);margin:6px 0 16px}
 .meter{display:grid;gap:6px}
 .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
-.mh b{font:700 13px/1 Unbounded,sans-serif;letter-spacing:.02em}
+.mh b{font:700 13px/1 var(--fd);letter-spacing:.02em}
 .mh .pts{color:var(--mute);font-weight:600}
-.combo{font:700 13px/1 Unbounded,sans-serif;background:var(--deep);color:var(--sun);padding:5px 8px;border-radius:6px;transform:skewX(-12deg)}
+.combo{font:700 13px/1 var(--fd);background:var(--deep);color:var(--sun);padding:5px 8px;border-radius:6px;transform:skewX(-12deg)}
 :root:not([data-theme=light]) .combo{background:light-dark(var(--deep),var(--sun));color:light-dark(var(--sun),var(--deep))}
 .seg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;height:18px;padding:3px;border:2px solid var(--ink);border-radius:4px;transform:skewX(-18deg)}
 .seg i{background:var(--soft);border-radius:1px}
@@ -128,7 +128,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .meter.full .seg i{background:var(--red);animation:glow 1s ease-in-out infinite alternate}
 @keyframes glow{to{background:var(--sun)}}
 .rule{font-size:13px;color:var(--mute);margin:0}
-.superbtn{min-height:48px;border:3px solid var(--deep);border-radius:12px;background:var(--sun);color:var(--deep);font:700 16px/1 Unbounded,sans-serif;padding:0 20px;animation:pulse 1s ease-in-out infinite alternate;justify-self:start}
+.superbtn{min-height:48px;border:3px solid var(--deep);border-radius:12px;background:var(--sun);color:var(--deep);font:700 16px/1 var(--fd);padding:0 20px;animation:pulse 1s ease-in-out infinite alternate;justify-self:start}
 @keyframes pulse{to{transform:scale(1.05)}}
 .pcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:20px;display:grid;gap:10px;border-left:6px solid var(--c)}
 .feed li.sup{background:var(--sun);border-color:var(--deep);color:var(--deep)}
@@ -138,11 +138,55 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .rays{position:absolute;width:250vmax;height:250vmax;left:50%;top:50%;margin:-125vmax 0 0 -125vmax;background:repeating-conic-gradient(#ff5a36 0 9deg,#ffd23f 9deg 18deg);animation:spin 8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .boom-in{position:relative;text-align:center;padding:16px}
-.boom-in p{margin:0;font:700 clamp(64px,19vw,190px)/1 Unbounded,sans-serif;color:var(--deep);-webkit-text-stroke:4px #fff;paint-order:stroke fill;animation:pop .6s cubic-bezier(.2,1.7,.4,1)}
+.boom-in p{margin:0;font:700 clamp(64px,19vw,190px)/1 var(--fd);color:var(--deep);-webkit-text-stroke:4px #fff;paint-order:stroke fill;animation:pop .6s cubic-bezier(.2,1.7,.4,1)}
 .boom-in div{display:inline-block;margin-top:14px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:18px;max-width:90vw}
 @keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
 .toast:empty{display:none}
+.mis,.rew{margin:-4px 0 0;font-size:14px;font-weight:600}
+.rew{background:var(--soft);border-radius:10px;padding:6px 10px;justify-self:start}
+.shelf{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin:-8px 0 20px;display:grid;gap:10px}
+:root[data-estilo=tangerina] .shelf,:root[data-estilo=eletrico] .shelf{border-width:2px;border-radius:22px;box-shadow:0 5px 0 var(--line)}
+:root[data-estilo=algodao] .shelf{border-radius:28px;border-color:transparent;box-shadow:0 10px 28px rgba(139,92,246,.14)}
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.badges li{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:12px}
+.badges .bi{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:26px;border-radius:50%;background:var(--sun);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.badges div{display:grid;gap:2px;flex:1}.badges b{font-family:var(--fd);font-size:16px;line-height:1.2}
+.badges .bm{font-size:14px}
+.badges .x{border:0;background:none;color:var(--mute);width:32px;height:32px;font-size:18px;border-radius:8px;flex:none}
+.icons{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.icons legend{font-weight:600;margin-bottom:8px;padding:0}
+.icons label{cursor:pointer;position:relative}
+.icons input{position:absolute;opacity:0;width:1px;height:1px}
+.icons span{display:grid;place-items:center;width:48px;height:48px;font-size:24px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.icons input:checked+span{border:3px solid var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.icons input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.feed li.bdg{border-color:var(--sun);border-width:2px}
+/* ---------- estilos escolhidos por cada pessoa ---------- */
+:root[data-estilo]{color-scheme:light;--card:#fff}
+:root[data-estilo=tangerina]{--bg:#FFF6EA;--ink:#22163D;--soft:#FFEBD3;--line:#F1DFC8;--mute:#665a78;--red:#FF7A1A;--deep:#22163D;--sun:#FFC800;--hbg:#FF7A1A;--hink:#22163D;--tabcur:#fff;--onred:#22163D}
+:root[data-estilo=eletrico]{--bg:#EEF2FF;--ink:#101A3D;--soft:#E1E8FF;--line:#D3DCF7;--mute:#4c587c;--red:#2F5BFF;--deep:#101A3D;--sun:#C6F432;--hbg:#2F5BFF;--hink:#fff;--tabcur:#2F5BFF;--onred:#fff}
+:root[data-estilo=algodao]{--bg:#FFF3FA;--ink:#3A1F4D;--soft:#FCE6F4;--line:#F3D5EA;--mute:#755d82;--red:#FF4FA3;--deep:#3A1F4D;--sun:#FFE066;--hbg:linear-gradient(100deg,#FF8AC8,#9C7BFF);--hink:#3A1F4D;--tabcur:#fff;--onred:#3A1F4D;--fd:DynaPuff,sans-serif;--fb:Nunito,system-ui,sans-serif}
+:root[data-estilo] .pri{background:var(--red);border-color:var(--red);color:var(--onred)}
+:root[data-estilo=tangerina] .pri,:root[data-estilo=eletrico] .pri{box-shadow:0 4px 0 rgba(0,0,0,.25)}
+:root[data-estilo=tangerina] :is(.card,.pcard),:root[data-estilo=eletrico] :is(.card,.pcard){border-width:2px;border-radius:22px;box-shadow:0 5px 0 var(--line)}
+:root[data-estilo=algodao] :is(.card,.pcard){border-radius:28px;border-color:transparent;box-shadow:0 10px 28px rgba(139,92,246,.14)}
+:root[data-estilo=algodao] :is(.btn,.chip,.like,.mark){border-radius:999px}
+.estbtn{position:absolute;top:24px;right:clamp(16px,4vw,32px);min-height:44px;border-radius:999px;border:2px solid var(--hink);background:var(--card);color:var(--ink);font-weight:700;padding:0 16px;display:flex;gap:8px;align-items:center;z-index:1}
+.estbtn i{display:flex;gap:3px}.estbtn i b{width:10px;height:10px;border-radius:50%}
+.estilos{display:grid;gap:12px;margin:16px 0 20px}
+.est{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:12px;width:100%}
+.est[aria-checked=true]{border:3px solid var(--red);padding:11px;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 35%,transparent)}
+.est::after{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line);flex:none}
+.est[aria-checked=true]::after{border-color:var(--red);background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat}
+.est .et{display:grid;gap:4px;flex:1}
+.est .et b{font-size:19px;line-height:1.1}
+.est .et span{font-size:14px;color:var(--mute);line-height:1.35}
+.cores{display:flex;gap:4px}.cores i{width:14px;height:14px;border-radius:50%}
+.mini{width:84px;height:100px;border-radius:14px;flex:none;position:relative;overflow:hidden;display:block}
+.mini .h{position:absolute;inset:0 0 auto;height:44px;border-radius:0 0 12px 12px;color:var(--mh);font-size:19px;padding:8px 9px;line-height:1}
+.mini .s{position:absolute;left:9px;top:54px;display:flex;gap:3px}.mini .s i{width:11px;height:7px;border-radius:3px}
+.mini .p{position:absolute;left:9px;top:70px;display:flex;gap:4px}.mini .p i{height:15px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -154,6 +198,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 <g fill="#1d1a3a"><circle cx="950" cy="90" r="5"/><rect x="1170" y="90" width="20" height="8" rx="3" transform="rotate(40 1180 94)"/><circle cx="800" cy="180" r="4"/></g>
 </svg>
 <div class="wrap">
+<button class="estbtn" data-a="estilo" aria-label="Trocar estilo do app"><i aria-hidden="true"><b style="background:#FF7A1A"></b><b style="background:#FF8AC8"></b><b style="background:#2F5BFF"></b></i>Estilo</button>
 <p class="year">2027</p>
 <h1>Metas da família</h1>
 <p>Cada pessoa escolhe suas metas para o ano e divide cada uma em micro metas. A família acompanha, curte e incentiva.</p>
@@ -280,12 +325,14 @@ function render(force){
  const a=document.activeElement;
  if(!force&&a&&$('view').contains(a)&&a.matches('input:not([type=checkbox]),textarea')&&a.value){pendingRender=true;return}
  pendingRender=false;
+ applyEstilo();
  renderTabs();
  const v=$('view');
  if(mode==='wait'||(mode==='db'&&!(loaded.members&&loaded.goals&&loaded.cheers))){v.innerHTML='<p class="status">Carregando as metas…</p>';return}
  const ms=members();
  if(view!=='family'&&!S.members[view])view='family';
  v.innerHTML=whoBar(ms)+(view==='family'?family(ms):person(S.members[view]));
+ if(getMe()&&estShown!==getMe()&&!hasEstilo()&&$('modal').hidden){estShown=getMe();estiloModal(true)}
 }
 const ME='metas-familia-eu';
 let me=null;try{me=localStorage.getItem(ME)}catch(e){}
@@ -318,34 +365,34 @@ function feed(){
  const it=[],lim=Date.now()-14*864e5,q=s=>'“'+esc(s)+'”';
  for(const g of Object.values(S.goals)){
   if(!S.members[g.member])continue;
-  if(g.created>lim)it.push({t:g.created,ex:1,who:g.member,g,txt:'criou a meta '+q(g.title)});
+  if(g.created>lim)it.push(g.by&&S.members[g.by]?{t:g.created,ex:1,who:g.by,g,txt:'deu a missão '+q(g.title)+' para '+esc(nameOf(g.member))}:{t:g.created,ex:1,who:g.member,g,txt:'criou a meta '+q(g.title)});
   for(const e of g.log||[]){const t=e.t||Date.parse(e.d+'T12:00');if(t<lim)continue;
    it.push({t,ex:!!e.t,who:g.member,g,txt:g.type==='habit'?'cumpriu '+q(g.title)+' hoje':'registrou '+esc(fmt(+e.v,g.type,e.k&&unitOf(g,e.k)))+' em '+q(g.title)})}
   for(const sc of g.scores||[]){const t=sc.at||Date.parse(sc.d+'T12:00');if(t<lim)continue;
    it.push({t,ex:!!sc.at,who:g.member,g,txt:g.type==='run'?'fez '+esc(sc.t)+' em '+esc(fmt(+sc.v,'run',['minuto','minutos'])):'lançou nota '+esc((+sc.v).toLocaleString('pt-BR'))+' em '+esc(sc.t)})}
  }
- for(const c of Object.values(S.cheers)){if(c.kind==='super'){if(c.at>=lim&&S.members[c.from])it.push({t:c.at,ex:1,sup:1,who:c.from,txt:'soltou o SUPER! '+q(c.text)});continue}const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
+ for(const c of Object.values(S.cheers)){if(c.kind==='badge'){if(c.at>=lim&&S.members[c.from]&&S.members[c.to])it.push({t:c.at,ex:1,bd:1,who:c.from,to:c.to,txt:'deu a conquista '+esc(c.icon||'🏅')+' '+q(c.title)+' para '+esc(nameOf(c.to))});continue}if(c.kind==='super'){if(c.at>=lim&&S.members[c.from])it.push({t:c.at,ex:1,sup:1,who:c.from,txt:'soltou o SUPER! '+q(c.text)});continue}const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
   it.push({t:c.at,ex:1,c:1,who:c.from,g,txt:'para '+esc(nameOf(g.member))+', em '+q(g.title)+': '+q(c.text)})}
  it.sort((a,b)=>b.t-a.t);
  const list=it.slice(0,30);
  return '<section class="mural"><h2>Mural da família</h2><p>O que cada um fez nos últimos 14 dias. Curta e deixe um incentivo!</p>'+
- (list.length?'<ul class="feed">'+list.map(x=>x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
+ (list.length?'<ul class="feed">'+list.map(x=>x.bd?'<li class="bdg" style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.to)+'">Ver conquistas</button></div></div></li>':x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
 }
 const MAXE=20;
-const ownerOf=c=>(S.goals[c.goal]||{}).member;
+const ownerOf=c=>c.to||(S.goals[c.goal]||{}).member;
 function lastSuper(mid){return Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===mid).reduce((a,c)=>Math.max(a,c.at||0),0)}
 function progDays(mid,since){const d=new Set();for(const g of Object.values(S.goals)){if(g.member!==mid)continue;
  for(const e of g.log||[])if((e.t||Date.parse(e.d+'T12:00'))>since)d.add(e.d);
  for(const x of g.scores||[])if((x.at||Date.parse(x.d+'T12:00'))>since)d.add(x.d);}return d}
 function energy(mid){const since=lastSuper(mid);let e=progDays(mid,since).size;
- for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'?1:c.kind==='comment'?2:0;
+ for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'?1:c.kind==='comment'?2:c.kind==='badge'?3:0;
  return Math.min(MAXE,e)}
 function combo(mid){const d=progDays(mid,0),x=new Date();if(!d.has(ymd(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(ymd(x))){n++;x.setDate(x.getDate()-1)}return n}
 function meter(mid,big){
  const e=energy(mid),full=e>=MAXE,cb=combo(mid),ns=Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===mid).length;
  return '<div class="meter'+(full?' full':'')+'"><div class="mh"><b>'+(full?'SUPER PRONTO!':'ENERGIA')+'</b><span class="pts">'+e+' de '+MAXE+'</span>'+(cb>=2?'<span class="combo">COMBO x'+cb+'</span>':'')+(ns?'<span class="pts">· '+ns+(ns===1?' super solto':' supers soltos')+'</span>':'')+'</div>'+
  '<div class="seg" role="img" aria-label="Energia: '+e+' de '+MAXE+'">'+Array.from({length:10},(_,i)=>'<i class="'+(e>=(i+1)*2?'on':e===i*2+1?'half':'')+'"></i>').join('')+'</div>'+
- (big?(full?(getMe()===mid?'<button class="superbtn" data-a="super" data-id="'+esc(mid)+'">Soltar o super!</button>':'<p class="rule">A régua de '+esc(nameOf(mid))+' está cheia. Só falta soltar o super!</p>'):'<p class="rule">Enche com: curtida recebida +1 · incentivo recebido +2 · dia com progresso registrado +1. Dias seguidos com progresso fazem combo.</p>'):'')+'</div>';
+ (big?(full?(getMe()===mid?'<button class="superbtn" data-a="super" data-id="'+esc(mid)+'">Soltar o super!</button>':'<p class="rule">A régua de '+esc(nameOf(mid))+' está cheia. Só falta soltar o super!</p>'):'<p class="rule">Enche com: curtida recebida +1 · incentivo recebido +2 · conquista recebida +3 · dia com progresso registrado +1. Dias seguidos com progresso fazem combo.</p>'):'')+'</div>';
 }
 function boom(name,text){$('boom-t').textContent=name+': '+text;$('boom').hidden=false;clearTimeout(boom.t);boom.t=setTimeout(()=>$('boom').hidden=true,4000)}
 function superModal(mid){
@@ -369,13 +416,13 @@ function family(ms){
  if(!ms.length)return '<div class="empty"><h2>Quem vai ter metas em 2027?</h2><p>Comece adicionando as pessoas da família. Depois, cada uma escolhe suas metas e as divide em micro metas.</p><button class="btn pri" data-a="addMember">Adicionar a primeira pessoa</button></div>';
  return '<div class="head"><h2>Como a família está indo</h2></div><div class="grid">'+ms.map(m=>{
   const gs=goalsOf(m.id),avg=gs.length?Math.round(gs.reduce((a,g)=>a+ratio(g),0)/gs.length*100):0;
-  return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+'</span></div>'+meter(m.id)+
+  return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+(badgesOf(m.id).length?' · 🏅 '+badgesOf(m.id).length:'')+'</span></div>'+meter(m.id)+
   (gs.length?'<div><span class="big">'+avg+'%</span> <span class="tag">de progresso médio</span></div><div class="mini">'+gs.map(g=>{const p=Math.round(ratio(g)*100);return '<div class="bar"><div class="bl"><span>'+esc(g.title)+'</span><b>'+p+'%</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>':'<p class="info" style="margin:0">Ainda sem metas. Toque para criar.</p>')+'</button>';
  }).join('')+'</div>'+feed();
 }
 function person(m){
  const gs=goalsOf(m.id);
- let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn pri" data-a="newGoal">+ Nova meta</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>';
+ let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn" data-a="newBadge" data-id="'+esc(m.id)+'">🏅 Dar conquista</button><button class="btn pri" data-a="newGoal">'+(getMe()&&getMe()!==m.id?'🎯 Dar missão para '+esc(m.name):'+ Nova meta')+'</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>'+shelf(m);
  if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, km de corrida, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
   [['habit','Fazer academia'],['run','Correr 5 km'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
  return h+'<div class="grid">'+gs.map(g=>goalCard(g,m)).join('')+'</div>';
@@ -394,7 +441,7 @@ function goalCard(g,m){
  const st=g.steps||[],scs=g.scores||[],from=Math.max(0,scs.length-6);
  const ta=g.type==='school'?triAvg(g):null;
  const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(ta&&scs.some(x=>x.tri)?'<p class="tip">Média por trimestre: '+ta.map((v,i)=>(i+1)+'º '+(v==null?'—':(Math.round(v*10)/10).toLocaleString('pt-BR'))).join(' · ')+'</p>':'')+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+(s.tri?s.tri+'º trimestre':br(s.d))+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"'+(g.type==='school'?' style="flex-wrap:wrap"><select id="tri-'+id+'" aria-label="Trimestre" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===curTri()?' selected':'')+'>'+n+'º trimestre</option>').join('')+'</select':'')+'><input id="sn-'+id+'"'+(g.type==='school'?' style="flex:1 1 100%;order:-1"':'')+' placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="'+(g.type==='run'?'Min':'Nota')+'" aria-label="'+(g.type==='run'?'Tempo em minutos':'Nota')+'" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
- return '<article class="card" id="g-'+id+'" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
+ return '<article class="card" id="g-'+id+'" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+(g.by&&g.by!==g.member?'<p class="mis">🎯 Missão dada por <b>'+esc(nameOf(g.by))+'</b></p>':'')+(g.reward?'<p class="rew">🎁 Recompensa: '+esc(g.reward)+'</p>':'')+
  (info.length?'<p class="info">'+esc(info.join(' · '))+'</p>':'')+
  bars(g).filter(b=>b.l!=='Micro metas').map(b=>barHtml(b)).join('')+
  (tp?'<p class="tip">'+esc(tp)+'</p>':'')+ctrl+
@@ -405,9 +452,50 @@ function goalCard(g,m){
  '<form class="addstep" data-a="addStep" data-id="'+id+'"><input id="ns-'+id+'" placeholder="Nova micro meta" aria-label="Nova micro meta"><button class="btn">Adicionar</button></form>'+social(g)+'</article>';
 }
 
+/* ---------- estilos ---------- */
+const EST='metas-familia-estilo';
+const ESTILOS={
+ tangerina:{n:'Pop Tangerina',d:'Laranja vibrante com roxo e amarelo. Alegre e cheio de energia.',f:'"Bricolage Grotesque",sans-serif',bg:'#FFF6EA',h:'#FF7A1A',hi:'#22163D',c:['#FF7A1A','#7B3FF2','#FF4D8D','#FFC800']},
+ algodao:{n:'Algodão-doce',d:'Degradê rosa e lilás, tudo redondinho. Fofo e acolhedor.',f:'DynaPuff,sans-serif',bg:'#FFF3FA',h:'linear-gradient(100deg,#FF8AC8,#9C7BFF)',hi:'#3A1F4D',c:['#FF8AC8','#FF4FA3','#8B5CF6','#3FD8E0']},
+ eletrico:{n:'Pop Elétrico',d:'Azul forte com verde-limão e coral. Moderno e esportivo.',f:'"Bricolage Grotesque",sans-serif',bg:'#EEF2FF',h:'#2F5BFF',hi:'#fff',c:['#2F5BFF','#FF5A36','#00BFA6','#C6F432']}};
+function localEst(){try{return localStorage.getItem(EST)}catch(e){return null}}
+function hasEstilo(){const m=getMe()&&S.members[getMe()];return m?!!ESTILOS[m.estilo]:!!ESTILOS[localEst()]}
+function curEstilo(){const m=getMe()&&S.members[getMe()];let e=m&&m.estilo;if(!ESTILOS[e])e=localEst();return ESTILOS[e]?e:'tangerina'}
+function applyEstilo(){if(editing&&editing.kind==='estilo')return;document.documentElement.dataset.estilo=curEstilo()}
+let estShown=null;
+function estiloModal(first){
+ const cur=curEstilo();editing={kind:'estilo',estilo:cur,first:!!first};
+ openModal('<h2 id="est-t">'+(first?'Escolha o seu estilo':'Trocar estilo')+'</h2><p class="info">'+(getMe()?'Cada pessoa do grupo escolhe o seu. ':'')+'Toque num estilo e a tela muda na hora para você ver como fica.</p>'+
+ '<div class="estilos" role="radiogroup" aria-labelledby="est-t">'+Object.entries(ESTILOS).map(([k,e])=>
+  '<button type="button" class="est" role="radio" aria-checked="'+(k===cur)+'" data-a="prevEstilo" data-id="'+k+'">'+
+  '<span class="mini" aria-hidden="true" style="background:'+e.bg+';--mh:'+e.hi+'"><span class="h" style="background:'+e.h+';font-family:'+esc(e.f)+'">Oi!</span><span class="s">'+[0,1,2,3,4].map(i=>'<i style="background:'+(i<3?e.c[3]:'rgba(0,0,0,.1)')+'"></i>').join('')+'</span><span class="p"><i style="width:36px;background:'+e.c[1]+'"></i><i style="width:24px;background:'+e.c[2]+'"></i></span></span>'+
+  '<span class="et"><b style="font-family:'+esc(e.f)+'">'+e.n+'</b><span>'+e.d+'</span><span class="cores" aria-hidden="true">'+e.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></span></button>').join('')+'</div>'+
+ '<div class="row">'+(first?'':'<button class="btn" data-close>Cancelar</button>')+'<button class="btn pri" data-a="saveEstilo">'+(first?'Começar a jogar!':'Salvar estilo')+'</button></div>'+
+ '<p class="rule" style="margin-top:12px">Você pode mudar o estilo quando quiser, no botão Estilo lá em cima.</p>');
+ setTimeout(()=>{const c=$('sheet').querySelector('.est[aria-checked=true]');c&&c.focus()},40);
+}
+function previewEstilo(k){if(!editing||editing.kind!=='estilo'||!ESTILOS[k])return;editing.estilo=k;document.documentElement.dataset.estilo=k;
+ $('sheet').querySelectorAll('.est').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.id===k)))}
+function saveEstilo(){const k=editing&&editing.estilo;if(!ESTILOS[k])return;try{localStorage.setItem(EST,k)}catch(e){}
+ editing=null;const me_=getMe();if(me_&&S.members[me_].estilo!==k)put('members',{...S.members[me_],estilo:k});
+ closeModal();applyEstilo();toast('Estilo '+ESTILOS[k].n+' ativado!')}
+/* ---------- conquistas ---------- */
+const ICONS=['🏅','🏆','⭐','🔥','💪','🏃','📚','🎓','🎯','🧠','💰','🎨','❤️','🚀'];
+const badgesOf=mid=>Object.values(S.cheers).filter(c=>c.kind==='badge'&&c.to===mid).sort((a,b)=>(b.at||0)-(a.at||0));
+function shelf(m){const bs=badgesOf(m.id),me_=getMe();
+ return '<section class="shelf" aria-labelledby="sh-'+esc(m.id)+'"><div class="mh"><b id="sh-'+esc(m.id)+'">CONQUISTAS</b><span class="pts">'+bs.length+'</span></div>'+
+ (bs.length?'<ul class="badges">'+bs.map(c=>{const g=c.goal&&S.goals[c.goal];return '<li><span class="bi" aria-hidden="true">'+esc(c.icon||'🏅')+'</span><div><b>'+esc(c.title)+'</b>'+(c.text?'<span class="bm">'+esc(c.text)+'</span>':'')+'<span class="tag">Dada por '+esc(nameOf(c.from))+(g?' · '+esc(g.title):'')+' · '+when(c.at,1)+'</span></div>'+(c.from===me_?'<button class="x" data-a="delBadge" data-id="'+esc(c.id)+'" aria-label="Remover conquista">×</button>':'')+'</li>'}).join('')+'</ul>':
+ '<p class="rule">Nenhuma conquista ainda. Qualquer pessoa da família pode dar uma, no botão “Dar conquista”.</p>')+'</section>'}
+function badgeModal(mid){const m=S.members[mid];if(!m)return;editing={kind:'badge',id:mid};const gs=goalsOf(mid);
+ openModal('<h2>Conquista para '+esc(m.name)+'</h2><form id="bf">'+
+ '<label>Nome da conquista<input id="b-title" required maxlength="60" placeholder="Ex.: Primeira corrida de 5 km, Nota 10 em Biologia"></label>'+
+ '<fieldset class="icons"><legend>Escolha o ícone</legend>'+ICONS.map((ic,i)=>'<label><input type="radio" name="bi" value="'+ic+'"'+(i?'':' checked')+'><span>'+ic+'</span></label>').join('')+'</fieldset>'+
+ (gs.length?'<label>Ligada a qual meta? (opcional)<select id="b-goal"><option value="">Nenhuma</option>'+gs.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')+'</select></label>':'')+
+ '<label>Recado (opcional)<input id="b-msg" maxlength="120" placeholder="Ex.: Você merece! Orgulho de você."></label>'+
+ '<div class="row"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Entregar conquista</button></div></form>')}
 /* ---------- modais ---------- */
 function openModal(html){$('sheet').innerHTML=html;$('modal').hidden=false;setTimeout(()=>{if($('sheet').contains(document.activeElement))return;const i=$('sheet').querySelector('input:not([type=radio]),textarea');i&&i.focus()},30)}
-function closeModal(){$('modal').hidden=true;$('sheet').innerHTML='';editing=null;if(pendingRender)render(true)}
+function closeModal(){$('modal').hidden=true;$('sheet').innerHTML='';editing=null;applyEstilo();if(pendingRender)render(true)}
 function memberModal(m){
  editing={kind:'member',id:m&&m.id};
  openModal('<h2>'+(m?'Editar pessoa':'Nova pessoa da família')+'</h2><form id="mf"><label>Nome<input id="m-name" maxlength="30" required value="'+esc(m?m.name:'')+'" placeholder="Ex.: Mãe, Pedro, Vó Lúcia"></label>'+
@@ -421,10 +509,12 @@ function goalModal(g,preset){
  const type=g?g.type:(preset&&preset.type)||'habit';
  editing={kind:'goal',id:g&&g.id,typed:!!g||!!(preset&&preset.type)};
  const m=S.members[g?g.member:view];
- openModal('<h2>'+(g?'Editar meta':'Nova meta de '+esc(m?m.name:''))+'</h2><form id="gf">'+
+ const mis=!g&&getMe()&&m&&getMe()!==m.id;
+ openModal('<h2>'+(g?'Editar meta':mis?'Missão para '+esc(m.name):'Nova meta de '+esc(m?m.name:''))+'</h2>'+(mis?'<p class="info" style="margin:0 0 12px">A missão aparece nas metas de '+esc(m.name)+' com o seu nome. É '+esc(m.name)+' quem registra o progresso.</p>':'')+'<form id="gf">'+
  '<label>Qual é a meta?<input id="g-title" required maxlength="80" value="'+esc(g?g.title:(preset&&preset.title)||'')+'" placeholder="Ex.: Fazer academia, Ler um livro"></label>'+
  '<fieldset class="types"><legend>Tipo de meta</legend>'+Object.entries(TYPES).map(([k,t])=>'<label><input type="radio" name="gt" value="'+k+'"'+(k===type?' checked':'')+'>'+t.n+'</label>').join('')+'</fieldset>'+
  '<div class="micro" id="g-fields">'+fieldsHtml(type,g&&g.f)+'</div>'+
+ '<label>Recompensa ao cumprir (opcional)<input id="g-reward" maxlength="80" value="'+esc(g&&g.reward||'')+'" placeholder="Ex.: Pizza no sábado, escolher o filme da família"></label>'+
  '<label>Passos extras (opcional, um por linha)<textarea id="g-steps" placeholder="Ex.: Matricular na academia&#10;Comprar tênis">'+esc(g?(g.steps||[]).map(s=>s.t).join('\n'):'')+'</textarea></label>'+
  '<div class="row">'+(g?'<button type="button" class="btn danger" id="g-del" style="margin-right:auto">Excluir meta</button>':'')+'<button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar meta</button></div></form>');
 }
@@ -447,6 +537,11 @@ document.addEventListener('click',e=>{
  const a=b.dataset.a,id=b.dataset.id,g=id&&S.goals[id];
  if(a==='view'){view=id;render(true);window.scrollTo({top:0})}
  else if(a==='addMember')memberModal();
+ else if(a==='newBadge'){if(!needMe())return;badgeModal(id)}
+ else if(a==='delBadge'){const c=S.cheers[id];if(c&&c.from===getMe()){drop('cheers',id);render(true);toast('Conquista removida.')}}
+ else if(a==='estilo')estiloModal(false);
+ else if(a==='prevEstilo')previewEstilo(id);
+ else if(a==='saveEstilo')saveEstilo();
  else if(a==='editMember')memberModal(S.members[id]);
  else if(a==='newGoal')goalModal(null,{type:b.dataset.type,title:b.dataset.title});
  else if(a==='editGoal'&&g)goalModal(g);
@@ -488,8 +583,16 @@ document.addEventListener('submit',e=>{
   const old=editing.id&&S.goals[editing.id];
   const prev=old?old.steps||[]:[];
   const steps=$('g-steps').value.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,done:!!(prev.find(p=>p.t===t)||{}).done}));
-  const g=old?{...clone(old),title,type,f:fv,steps}:{id:uid(),member:view,title,type,f:fv,steps,log:[],created:Date.now()};
-  closeModal();put('goals',g);toast(old?'Meta atualizada.':'Meta criada! Agora é só registrar o progresso.');return;
+  const reward=$('g-reward').value.trim();
+  const g=old?{...clone(old),title,type,f:fv,steps,reward}:{id:uid(),member:view,title,type,f:fv,steps,reward,log:[],created:Date.now()};
+  if(!old&&getMe()&&getMe()!==view)g.by=getMe();
+  closeModal();put('goals',g);toast(old?'Meta atualizada.':g.by?'Missão enviada para '+nameOf(view)+'!':'Meta criada! Agora é só registrar o progresso.');return;
+ }
+ if(f.id==='bf'){
+  const title=$('b-title').value.trim();if(!title)return;const to=editing.id;
+  const ic=($('sheet').querySelector('input[name=bi]:checked')||{}).value||'🏅';const goal=$('b-goal')?$('b-goal').value:'';
+  const c={id:'b_'+uid(),kind:'badge',from:getMe(),to,title,icon:ic,at:Date.now()};if(goal)c.goal=goal;const msg=$('b-msg').value.trim();if(msg)c.text=msg;
+  closeModal();put('cheers',c);toast('Conquista entregue: +3 de energia para '+nameOf(to)+'!');return;
  }
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
  if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k,t:Date.now()}:{d:today(),v,t:Date.now()});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
