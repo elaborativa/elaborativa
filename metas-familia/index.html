@@ -157,6 +157,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .badges .bm{font-size:14px}
 .badges .x{border:0;background:none;color:var(--mute);width:32px;height:32px;font-size:18px;border-radius:8px;flex:none}
 .icons{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.icsub{flex-basis:100%;margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mute)}
 .icons legend{font-weight:600;margin-bottom:8px;padding:0}
 .icons label{cursor:pointer;position:relative}
 .icons input{position:absolute;opacity:0;width:1px;height:1px}
@@ -304,6 +305,14 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .sup-card .row{justify-content:stretch;flex-wrap:nowrap}.sup-card .row .btn{flex:1;padding:0 10px;white-space:nowrap}
 :root[data-estilo=tangerina] :is(.feed li,.feat,.tiles li),:root[data-estilo=eletrico] :is(.feed li,.feat,.tiles li){box-shadow:0 5px 0 var(--line)}
 :root[data-estilo=algodao] :is(.feed li,.feat,.tiles li){border-color:transparent;box-shadow:0 10px 28px rgba(139,92,246,.14);border-radius:28px}
+.feed li.shr{border-color:var(--sun);border-width:2px}
+.shc{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 12px;margin-top:8px;text-align:left}
+.shc .tic{width:52px;height:52px;font-size:28px;background:var(--sun);flex:none}
+.shc b{font-family:var(--fd);display:block;line-height:1.2}
+.shbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.tiles .shl{min-height:40px;padding:4px 8px;font-size:14px}
+.wa{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.cele-in .row{justify-content:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -323,7 +332,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 <div class="boom" id="boom" hidden role="dialog" aria-modal="true" aria-labelledby="boom-h"><div class="rays" aria-hidden="true"></div><div class="sup-top"><p class="sup-t" id="boom-h">SUPER!</p><p class="sup-s" id="boom-s"></p></div><div class="sup-card"><div class="sup-who"><span class="av" id="boom-av" aria-hidden="true"></span><div><b id="boom-n"></b><p id="boom-t"></p></div></div><div class="meter full"><div class="seg" role="img" aria-label="Régua cheia"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><button class="btn" id="boom-x">Fechar</button><button class="btn pri" id="boom-like">Mandar parabéns</button></div></div></div>
 <nav class="bnav" id="bnav" aria-label="Navegação principal"></nav>
-<div class="cele" id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="cele-t"><div class="cele-rays" aria-hidden="true"></div><div class="cele-c" id="cele-c" aria-hidden="true"></div><div class="cele-in"><div class="cbadge" id="cele-i" aria-hidden="true"></div><p class="ck" id="cele-k"></p><h2 id="cele-t"></h2><p class="cs" id="cele-s"></p><button class="btn pri" id="cele-ok">Fechar</button></div></div>
+<div class="cele" id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="cele-t"><div class="cele-rays" aria-hidden="true"></div><div class="cele-c" id="cele-c" aria-hidden="true"></div><div class="cele-in"><div class="cbadge" id="cele-i" aria-hidden="true"></div><p class="ck" id="cele-k"></p><h2 id="cele-t"></h2><p class="cs" id="cele-s"></p><div class="row"><button class="btn" id="cele-sh" hidden>Compartilhar com a família</button><button class="btn pri" id="cele-ok">Fechar</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -466,15 +475,16 @@ const cheersOf=(gid,kind)=>Object.values(S.cheers).filter(c=>c.goal===gid&&c.kin
 function when(t,ex){const d=new Date(t),k=ymd(d),y=new Date();y.setDate(y.getDate()-1);const hh=' às '+pad(d.getHours())+':'+pad(d.getMinutes());
  return k===today()?'hoje'+(ex?hh:''):k===ymd(y)?'ontem':br(k)}
 function names(ids){const n=ids.map(nameOf);return n.length<3?n.join(' e '):n.slice(0,-1).join(', ')+' e '+n[n.length-1]}
-function likeBtn(gid){const L=cheersOf(gid,'like'),on=!!getMe()&&L.some(c=>c.from===getMe());
+function likeBtn(gid){const L=cheersOf(gid,'like'),on=!!getMe()&&L.some(c=>c.from===getMe()),gg=S.goals[gid];
+ if(gg&&getMe()===gg.member)return L.length?'<span class="tag">♥ '+L.length+(L.length===1?' curtida':' curtidas')+'</span>':'';
  return '<button class="like" data-a="like" data-id="'+esc(gid)+'" aria-pressed="'+on+'">♥ '+(on?'Curtido':'Curtir')+(L.length?' · '+L.length:'')+'</button>'}
 function social(g){
  const id=esc(g.id),L=cheersOf(g.id,'like'),C=cheersOf(g.id,'comment'),show=open[g.id]?C:C.slice(-3);
  return '<div class="soc"><div class="sr">'+likeBtn(g.id)+(L.length?'<span class="tag">Curtido por '+esc(names(L.map(c=>c.from)))+'</span>':'')+'</div>'+
  (C.length>show.length?'<button class="link" data-a="moreCom" data-id="'+id+'" style="justify-self:start;min-height:0">Ver os '+C.length+' comentários</button>':'')+
  (show.length?'<ul class="coms">'+show.map(c=>'<li><span><b style="color:'+esc(colorOf(c.from))+'">'+esc(nameOf(c.from))+'</b> '+esc(c.text)+' <span class="tag">'+when(c.at,1)+'</span></span>'+(c.from===getMe()?'<button class="x" data-a="delCom" data-id="'+esc(c.id)+'" aria-label="Apagar comentário">×</button>':'')+'</li>').join('')+'</ul>':'')+
- '<div class="chips">'+CHEERS.map(t=>'<button data-a="cheer" data-id="'+id+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
- '<form class="addstep" data-a="comment" data-id="'+id+'"><input id="cm-'+id+'" maxlength="300" placeholder="Escreva um incentivo" aria-label="Escreva um incentivo"><button class="btn">Enviar</button></form></div>';
+ (getMe()===g.member?'':'<div class="chips">'+CHEERS.map(t=>'<button data-a="cheer" data-id="'+id+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>')+
+ '<form class="addstep" data-a="comment" data-id="'+id+'"><input id="cm-'+id+'" maxlength="300" placeholder="'+(getMe()===g.member?'Responda à família':'Escreva um incentivo')+'" aria-label="'+(getMe()===g.member?'Responda à família':'Escreva um incentivo')+'"><button class="btn">Enviar</button></form></div>';
 }
 function feed(){
  const it=[],lim=Date.now()-14*864e5,q=s=>'“'+esc(s)+'”';
@@ -486,13 +496,17 @@ function feed(){
   for(const sc of g.scores||[]){const t=sc.at||Date.parse(sc.d+'T12:00');if(t<lim)continue;
    it.push({t,ex:!!sc.at,who:g.member,g,txt:g.type==='run'?'fez '+esc(sc.t)+' em '+esc(fmt(+sc.v,'run',['minuto','minutos'])):'lançou nota '+esc((+sc.v).toLocaleString('pt-BR'))+' em '+esc(sc.t)})}
  }
- for(const c of Object.values(S.cheers)){if(c.kind==='badge'){if(c.at>=lim&&S.members[c.from]&&S.members[c.to])it.push({t:c.at,ex:1,bd:1,who:c.from,to:c.to,txt:'deu a conquista '+esc(c.icon||'🏅')+' '+q(c.title)+' para '+esc(nameOf(c.to))});continue}if(c.kind==='super'){if(c.at>=lim&&S.members[c.from])it.push({t:c.at,ex:1,sup:1,who:c.from,txt:'soltou o SUPER! '+q(c.text)});continue}const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
+ for(const c of Object.values(S.cheers)){if(c.kind==='share'){const bd=S.cheers[c.badge];if(bd&&c.at>=lim&&S.members[c.from])it.push({t:c.at,ex:1,sh:c,bd2:bd,who:c.from});continue}if(c.kind==='badge'){if(c.at>=lim&&S.members[c.from]&&S.members[c.to])it.push({t:c.at,ex:1,bd:1,who:c.from,to:c.to,txt:'deu a conquista '+esc(c.icon||'🏅')+' '+q(c.title)+' para '+esc(nameOf(c.to))});continue}if(c.kind==='super'){if(c.at>=lim&&S.members[c.from])it.push({t:c.at,ex:1,sup:1,who:c.from,txt:'soltou o SUPER! '+q(c.text)});continue}const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
   it.push({t:c.at,ex:1,c:1,who:c.from,g,txt:'para '+esc(nameOf(g.member))+', em '+q(g.title)+': '+q(c.text)})}
  it.sort((a,b)=>b.t-a.t);
  const list=it.slice(0,30);
  return '<section class="mural"><h2>Mural da família</h2><p>O que cada um fez nos últimos 14 dias. Curta e deixe um incentivo!</p>'+
- (list.length?'<ul class="feed">'+list.map(x=>x.bd?'<li class="bdg" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.to)+'">Ver conquistas</button></div></div></li>':x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
+ (list.length?'<ul class="feed">'+list.map(x=>x.sh?shareItem(x):x.bd?'<li class="bdg" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.to)+'">Ver conquistas</button></div></div></li>':x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
 }
+function shareItem(x){const c=x.sh,bd=x.bd2,me_=getMe(),cl=Object.values(S.cheers).filter(k=>k.kind==='clap'&&k.share===c.id),on=!!me_&&cl.some(k=>k.from===me_);
+ return '<li class="shr" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div style="flex:1"><p><b>'+esc(nameOf(x.who))+'</b> compartilhou '+(bd.to===x.who?'uma conquista':'a conquista de '+esc(nameOf(bd.to)))+'</p>'+
+ '<div class="shc"><span class="tic" aria-hidden="true">'+esc(bd.icon||'🏅')+'</span><div><b>'+esc(bd.title)+'</b><span class="tag">Dada por '+esc(nameOf(bd.from))+'</span></div></div>'+(c.text?'<p class="bub">'+esc(c.text)+'</p>':'')+
+ '<div class="fa"><span class="tag">'+when(x.t,1)+'</span>'+(me_===bd.to?'<span class="tag">🎉 '+cl.length+' parabéns</span>':'<button class="like" data-a="clap" data-id="'+esc(c.id)+'" aria-pressed="'+on+'">🎉 '+(on?'Parabéns enviado':'Dar parabéns')+(cl.length?' · '+cl.length:'')+'</button>')+(cl.length?'<span class="tag">'+esc(names(cl.map(k=>k.from)))+'</span>':'')+(c.from===me_?'<button class="link" data-a="delShare" data-id="'+esc(c.id)+'">Tirar do mural</button>':'')+'</div></div></li>'}
 const MAXE=20;
 const ownerOf=c=>c.to||(S.goals[c.goal]||{}).member;
 function lastSuper(mid){return Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===mid).reduce((a,c)=>Math.max(a,c.at||0),0)}
@@ -500,7 +514,7 @@ function progDays(mid,since){const d=new Set();for(const g of Object.values(S.go
  for(const e of g.log||[])if((e.t||Date.parse(e.d+'T12:00'))>since)d.add(e.d);
  for(const x of g.scores||[])if((x.at||Date.parse(x.d+'T12:00'))>since)d.add(x.d);}return d}
 function energy(mid){const since=lastSuper(mid);let e=progDays(mid,since).size;
- for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'?1:c.kind==='comment'?2:c.kind==='badge'?3:0;
+ for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'||c.kind==='clap'?1:c.kind==='comment'?2:c.kind==='badge'?3:0;
  return Math.min(MAXE,e)}
 function combo(mid){const d=progDays(mid,0),x=new Date();if(!d.has(ymd(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(ymd(x))){n++;x.setDate(x.getDate()-1)}return n}
 function meter(mid,big){
@@ -532,7 +546,7 @@ function tabsHtml(){
 }
 const ini=id=>(nameOf(id)||'?').slice(0,1).toUpperCase();
 function xpOf(mid){let x=progDays(mid,0).size*10;
- for(const c of Object.values(S.cheers)){if(c.kind==='super'&&c.from===mid)x+=50;else if(c.from!==mid&&ownerOf(c)===mid)x+=c.kind==='like'?5:c.kind==='comment'?10:c.kind==='badge'?30:0}
+ for(const c of Object.values(S.cheers)){if(c.kind==='super'&&c.from===mid)x+=50;else if(c.from!==mid&&ownerOf(c)===mid)x+=c.kind==='like'||c.kind==='clap'?5:c.kind==='comment'?10:c.kind==='badge'?30:0}
  return x}
 function lvlHtml(mid){const x=xpOf(mid),n=Math.floor(x/100)+1,r=x%100;
  return '<div class="lvl"><span class="nv">NV '+n+'</span><div class="xp" role="img" aria-label="'+r+' de 100 XP para o nível '+(n+1)+'"><i style="width:'+r+'%"></i></div><span class="xpn">'+x+' XP</span></div>'}
@@ -548,7 +562,7 @@ function renderHeader(){
   s='<h1 class="hi">Oi, '+esc(nameOf(me_))+'!</h1><p class="hsub">Bora cumprir as missões de hoje?</p><div class="hchips"><span class="hc">'+svgI('flame',2.4,18)+cb+(cb===1?' dia seguido':' dias seguidos')+'</span><span class="hc">'+svgI('bolt',2.4,18)+'Energia '+energy(me_)+' de '+MAXE+'</span></div>'+lvlHtml(me_)+tabs}
  else if(view==='conq'){const w=conqWhoId(),nb=badgesOf(w).length;
   s='<div class="hrow"><div><h1 class="hi sm">'+(w===me_?'Minhas conquistas':'Conquistas de '+esc(nameOf(w)))+'</h1><p class="hsub">'+nb+(nb===1?' conquista':' conquistas')+' · +'+nb*3+' de energia</p></div><span class="troph" aria-hidden="true">'+svgI('trophy',2.2,36)+'</span></div>'+
-  '<button class="hpill" data-a="newBadge" data-id="'+esc(w)+'">'+svgI('award',2.4,18)+'Dar uma conquista'+(w===me_?'':' para '+esc(nameOf(w)))+'</button>'+
+  (w===me_?'':'<button class="hpill" data-a="newBadge" data-id="'+esc(w)+'">'+svgI('award',2.4,18)+'Dar uma conquista para '+esc(nameOf(w))+'</button>')+
   '<nav class="tabs" aria-label="Ver conquistas de">'+ms.map(m=>'<button data-a="conqWho" data-id="'+esc(m.id)+'" aria-current="'+(m.id===w)+'" style="--c:'+esc(m.color)+'"><span class="dot"></span>'+(m.id===me_?'Eu':esc(m.name))+'</button>').join('')+'</nav>'}
  else if(view==='eu'){if(!me_)s='<h1 class="hi sm">Eu</h1><p class="hsub">Escolha quem é você para ter o seu perfil.</p>';
   else{const m=S.members[me_];s='<div class="hme"><span class="pav" style="--c:'+esc(m.color)+'" aria-hidden="true">'+esc(ini(me_))+'</span><div><h1 class="hi sm">'+esc(m.name)+'</h1>'+lvlHtml(me_)+'</div></div>'}}
@@ -573,7 +587,7 @@ function family(ms){
 }
 function person(m){
  const all=goalsOf(m.id),gs=missF==='fam'?all.filter(isMis):missF==='done'?all.filter(g=>ratio(g)>=1):all;
- let h='<div class="head"><h2 class="sr-only">Metas de '+esc(m.name)+'</h2>'+(all.length?'<div class="filt" role="group" aria-label="Filtrar missões">'+[['all','Todas'],['fam','Da família'],['done','Cumpridas']].map(([k,l])=>'<button data-a="missF" data-id="'+k+'" aria-pressed="'+(missF===k)+'">'+l+'</button>').join('')+'</div>':'')+'<div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn" data-a="newBadge" data-id="'+esc(m.id)+'">🏅 Dar conquista</button><button class="btn pri" data-a="newGoal">'+(getMe()&&getMe()!==m.id?'🎯 Dar missão para '+esc(m.name):'+ Nova meta')+'</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>';
+ let h='<div class="head"><h2 class="sr-only">Metas de '+esc(m.name)+'</h2>'+(all.length?'<div class="filt" role="group" aria-label="Filtrar missões">'+[['all','Todas'],['fam','Da família'],['done','Cumpridas']].map(([k,l])=>'<button data-a="missF" data-id="'+k+'" aria-pressed="'+(missF===k)+'">'+l+'</button>').join('')+'</div>':'')+'<div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button>'+(getMe()===m.id?'':'<button class="btn" data-a="newBadge" data-id="'+esc(m.id)+'">🏅 Dar conquista</button>')+'<button class="btn pri" data-a="newGoal">'+(getMe()&&getMe()!==m.id?'🎯 Dar missão para '+esc(m.name):'+ Nova meta')+'</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>';
  if(all.length&&!gs.length)return h+'<p class="tip">'+(missF==='fam'?'Nenhuma missão dada pela família ainda.':'Nenhuma missão cumprida ainda. Bora!')+'</p>';
  if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, km de corrida, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
   [['habit','Fazer academia'],['run','Correr 5 km'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
@@ -634,15 +648,16 @@ function saveEstilo(){const k=editing&&editing.estilo;if(!ESTILOS[k])return;try{
  closeModal();applyEstilo();toast('Estilo '+ESTILOS[k].n+' ativado!')}
 /* ---------- conquistas ---------- */
 const ICONS=['🏅','🏆','⭐','🔥','💪','🏃','📚','🎓','🎯','🧠','💰','🎨','❤️','🚀'];
+const FOOD=['🍕','🍣','🍝','🍔','🍟','🌭','🌮','🥪','🍗','🍜','🍱','🥗','🍦','🍩','🍫','🍪','🎂','🧁','🍓','🍉','🍿','🥤','🧃','🍫'].filter((x,i,a)=>a.indexOf(x)===i);
 const badgesOf=mid=>Object.values(S.cheers).filter(c=>c.kind==='badge'&&c.to===mid).sort((a,b)=>(b.at||0)-(a.at||0));
 function shelf(m){const bs=badgesOf(m.id),me_=getMe();
  return '<section class="shelf" aria-labelledby="sh-'+esc(m.id)+'"><div class="mh"><b id="sh-'+esc(m.id)+'">CONQUISTAS</b><span class="pts">'+bs.length+'</span></div>'+
  (bs.length?'<ul class="badges">'+bs.map(c=>{const g=c.goal&&S.goals[c.goal];return '<li><span class="bi" aria-hidden="true">'+esc(c.icon||'🏅')+'</span><div><b>'+esc(c.title)+'</b>'+(c.text?'<span class="bm">'+esc(c.text)+'</span>':'')+'<span class="tag">Dada por '+esc(nameOf(c.from))+(g?' · '+esc(g.title):'')+' · '+when(c.at,1)+'</span></div>'+(c.from===me_?'<button class="x" data-a="delBadge" data-id="'+esc(c.id)+'" aria-label="Remover conquista">×</button>':'')+'</li>'}).join('')+'</ul>':
  '<p class="rule">Nenhuma conquista ainda. Qualquer pessoa da família pode dar uma, no botão “Dar conquista”.</p>')+'</section>'}
-function badgeModal(mid){const m=S.members[mid];if(!m)return;editing={kind:'badge',id:mid};const gs=goalsOf(mid);
+function badgeModal(mid){const m=S.members[mid];if(!m||mid===getMe())return;editing={kind:'badge',id:mid};const gs=goalsOf(mid);
  openModal('<h2>Conquista para '+esc(m.name)+'</h2><form id="bf">'+
  '<label>Nome da conquista<input id="b-title" required maxlength="60" placeholder="Ex.: Primeira corrida de 5 km, Nota 10 em Biologia"></label>'+
- '<fieldset class="icons"><legend>Escolha o ícone</legend>'+ICONS.map((ic,i)=>'<label><input type="radio" name="bi" value="'+ic+'"'+(i?'':' checked')+'><span>'+ic+'</span></label>').join('')+'</fieldset>'+
+ '<fieldset class="icons"><legend>Escolha o ícone</legend>'+ICONS.map((ic,i)=>'<label><input type="radio" name="bi" value="'+ic+'"'+(i?'':' checked')+'><span>'+ic+'</span></label>').join('')+'<p class="icsub">Comidas: para conquistas que viram um prêmio gostoso</p>'+FOOD.map(ic=>'<label><input type="radio" name="bi" value="'+ic+'"><span>'+ic+'</span></label>').join('')+'</fieldset>'+
  (gs.length?'<label>Ligada a qual meta? (opcional)<select id="b-goal"><option value="">Nenhuma</option>'+gs.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')+'</select></label>':'')+
  '<label>Recado (opcional)<input id="b-msg" maxlength="120" placeholder="Ex.: Você merece! Orgulho de você."></label>'+
  '<div class="row"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Entregar conquista</button></div></form>')}
@@ -667,15 +682,24 @@ function renderNav(){const me_=getMe(),cur=view==='family'?'mural':view==='conq'
  $('bnav').innerHTML=it('mural','home','Mural','view','family')+it('mis','target','Missões','navMis')+
  '<button class="plus" data-a="navPlus" aria-label="'+(S.members[view]&&me_&&view!==me_?'Dar missão para '+esc(nameOf(view)):'Nova meta')+'">'+svgI('plus',3)+'</button>'+
  it('conq','award','Conquistas','view','conq')+it('eu','user','Eu','view','eu')}
+const sharesOf=bid=>Object.values(S.cheers).filter(c=>c.kind==='share'&&c.badge===bid);
+function shareBtn(c,small){const n=sharesOf(c.id).length;
+ return '<button class="'+(small?'link shl':'btn pri')+'" data-a="shareBadge" data-id="'+esc(c.id)+'">'+(n?(small?'✓ No mural · compartilhar de novo':'✓ No mural · compartilhar de novo'):(small?'Compartilhar':'📣 Compartilhar com a família'))+'</button>'}
+function waText(c,msg){return '🏅 '+nameOf(c.to)+' ganhou a conquista '+(c.icon||'')+' “'+c.title+'”, dada por '+nameOf(c.from)+'!'+(msg?' '+msg:'')+' (Metas da família 2027)'}
+function shareModal(bid){const c=S.cheers[bid];if(!c||!needMe())return;editing={kind:'share',id:bid};
+ openModal('<div class="shd"><span class="sic">📣</span><h2>Compartilhar com a família</h2></div><form id="shf"><div class="shc"><span class="tic" aria-hidden="true">'+esc(c.icon||'🏅')+'</span><div><b>'+esc(c.title)+'</b><span class="tag">Conquista de '+esc(nameOf(c.to))+' · dada por '+esc(nameOf(c.from))+'</span></div></div>'+
+ '<label>Mensagem para a família (opcional)<textarea id="sh-msg" maxlength="200" placeholder="'+(c.to===getMe()?'Ex.: Valeu pela força, família!':'Ex.: Olha que orgulho!')+'"></textarea></label>'+
+ '<p class="rule" style="margin:0">A conquista vai para o mural, e todos podem dar parabéns. Cada parabéns vale +1 de energia para '+esc(c.to===getMe()?'você':nameOf(c.to))+'.</p>'+
+ '<div class="row"><a class="btn wa" id="sh-wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waText(c,''))+'">Enviar no WhatsApp</a><button class="btn pri">Postar no mural</button></div></form>')}
 const TILEC=['var(--sun)','color-mix(in srgb,var(--red) 28%,#fff)','var(--soft)','#c8f1e8','#e6dcff'];
 function conqView(ms){if(!ms.length)return family(ms);const w=conqWhoId(),m=S.members[w],bs=badgesOf(w),me_=getMe();
  const h='<h2 class="sr-only">Conquistas de '+esc(m.name)+'</h2>';
- if(!bs.length)return h+'<div class="empty"><h2 style="font-size:24px">'+(w===me_?'Você ainda não tem conquistas':esc(m.name)+' ainda não tem conquistas')+'</h2><p>Qualquer pessoa da família pode entregar uma conquista para comemorar uma vitória. Cada uma vale +3 de energia para quem recebe.</p><button class="btn pri" data-a="newBadge" data-id="'+esc(w)+'">🏅 Dar a primeira conquista</button></div>';
+ if(!bs.length)return h+'<div class="empty"><h2 style="font-size:24px">'+(w===me_?'Você ainda não tem conquistas':esc(m.name)+' ainda não tem conquistas')+'</h2><p>'+(w===me_?'Conquistas são dadas pelas outras pessoas da família, para comemorar as suas vitórias. Cada uma vale +3 de energia.':'Qualquer pessoa da família pode entregar uma conquista para comemorar uma vitória. Cada uma vale +3 de energia para quem recebe.')+'</p>'+(w===me_?'':'<button class="btn pri" data-a="newBadge" data-id="'+esc(w)+'">🏅 Dar a primeira conquista</button>')+'</div>';
  const f=bs[0],rest=bs.slice(1),fg=f.goal&&S.goals[f.goal],isNew=Date.now()-(f.at||0)<3*864e5;
  const del=c=>c.from===me_?'<button class="x" data-a="delBadge" data-id="'+esc(c.id)+'" aria-label="Remover a conquista '+esc(c.title)+'">×</button>':'';
  return h+'<ul class="badges sr-only">'+bs.map(c=>'<li>'+esc(c.title)+'</li>').join('')+'</ul>'+
- '<article class="feat">'+del(f)+'<span class="fic" aria-hidden="true">'+esc(f.icon||'🏅')+'</span>'+(isNew?'<span class="nova">NOVA!</span>':'')+'<h3 style="font:700 clamp(24px,6vw,32px)/1.15 var(--fd);margin:0">'+esc(f.title)+'</h3><p class="tag" style="margin:0">Dada por '+esc(nameOf(f.from))+(fg?' · '+esc(fg.title):'')+' · '+when(f.at,1)+'</p>'+(f.text?'<p class="bub">'+esc(f.text)+'</p>':'')+'</article>'+
- (rest.length?'<h2 class="sh2">Todas as conquistas</h2><ul class="tiles">'+rest.map((c,i)=>'<li>'+del(c)+'<span class="tic" style="background:'+TILEC[i%TILEC.length]+'" aria-hidden="true">'+esc(c.icon||'🏅')+'</span><b>'+esc(c.title)+'</b><span class="tag">de '+esc(nameOf(c.from))+' · '+when(c.at)+'</span>'+(c.text?'<span class="bm">'+esc(c.text)+'</span>':'')+'</li>').join('')+'</ul>':'')}
+ '<article class="feat">'+del(f)+'<span class="fic" aria-hidden="true">'+esc(f.icon||'🏅')+'</span>'+(isNew?'<span class="nova">NOVA!</span>':'')+'<h3 style="font:700 clamp(24px,6vw,32px)/1.15 var(--fd);margin:0">'+esc(f.title)+'</h3><p class="tag" style="margin:0">Dada por '+esc(nameOf(f.from))+(fg?' · '+esc(fg.title):'')+' · '+when(f.at,1)+'</p>'+(f.text?'<p class="bub">'+esc(f.text)+'</p>':'')+'<div class="shbar" style="margin-top:6px">'+shareBtn(f)+'</div></article>'+
+ (rest.length?'<h2 class="sh2">Todas as conquistas</h2><ul class="tiles">'+rest.map((c,i)=>'<li>'+del(c)+'<span class="tic" style="background:'+TILEC[i%TILEC.length]+'" aria-hidden="true">'+esc(c.icon||'🏅')+'</span><b>'+esc(c.title)+'</b><span class="tag">de '+esc(nameOf(c.from))+' · '+when(c.at)+'</span>'+(c.text?'<span class="bm">'+esc(c.text)+'</span>':'')+shareBtn(c,1)+'</li>').join('')+'</ul>':'')}
 function profile(ms){const me_=getMe();
  if(!ms.length)return family(ms);
  if(!me_)return '<div class="empty"><h2>Quem é você?</h2><p>Escolha o seu nome para curtir, incentivar, dar missões e ter o seu estilo.</p><div class="starts">'+ms.map(m=>'<button class="chip" data-a="setMe" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'">'+esc(m.name)+'</button>').join('')+'</div></div>';
@@ -706,6 +730,7 @@ function celebrate(c,mode){const w=$('cele');
  $('cele-t').textContent=c.title;
  $('cele-s').textContent=mode==='give'?nameOf(c.to)+' ganhou +3 de energia.':'Dada por '+nameOf(c.from)+(c.text?': “'+c.text+'”':'.')+(mode&&mode.more?' E tem mais '+mode.more+' esperando por você!':'');
  w.hidden=false;w.classList.remove('go');void w.offsetWidth;
+ $('cele-sh').hidden=!(mode==='play'&&c.to===getMe());$('cele-sh').dataset.id=c.id;
  if(mode==='give'||mode==='play'){w.classList.add('go');burst();fanfare();$('cele-ok').textContent='Fechar';$('cele-ok').dataset.play=''}
  else{w.classList.add('wait');$('cele-ok').textContent='Abrir conquista 🔊';$('cele-ok').dataset.play='1';celeNext=c}
  setTimeout(()=>$('cele-ok').focus(),60)}
@@ -766,8 +791,11 @@ document.addEventListener('click',e=>{
  else if(a==='missF'){missF=id;render(true)}
  else if(a==='conqWho'){conqWho=id;render(true)}
  else if(a==='toggleSnd'){try{localStorage.setItem(SND,soundOn()?'off':'on')}catch(e){}render(true);if(soundOn())fanfare();toast(soundOn()?'Sons ligados.':'Sons desligados.')}
- else if(a==='newBadge'){if(!needMe())return;badgeModal(id||conqWhoId())}
- else if(a==='delBadge'){const c=S.cheers[id];if(c&&c.from===getMe()){drop('cheers',id);render(true);toast('Conquista removida.')}}
+ else if(a==='newBadge'){if(!needMe())return;const to=id||conqWhoId();if(to===getMe())return toast('Conquistas são dadas pelas outras pessoas da família.');badgeModal(to)}
+ else if(a==='shareBadge')shareModal(id);
+ else if(a==='clap'){if(!needMe())return;const sh=S.cheers[id];if(!sh)return;const k='clap_'+id+'_'+getMe(),bd=S.cheers[sh.badge];if(bd&&bd.to===getMe())return toast('Os parabéns são para as conquistas dos outros.');if(S.cheers[k]){drop('cheers',k);render(true)}else{put('cheers',{id:k,kind:'clap',share:id,from:getMe(),to:bd?bd.to:sh.from,at:Date.now()});if(bd&&bd.to!==getMe())toast('Parabéns enviado: +1 de energia para '+nameOf(bd.to)+'!')}}
+ else if(a==='delShare'){const c=S.cheers[id];if(c&&c.from===getMe()){Object.values(S.cheers).filter(k=>k.kind==='clap'&&k.share===id).forEach(k=>drop('cheers',k.id));drop('cheers',id);render(true);toast('Tirado do mural.')}}
+ else if(a==='delBadge'){const c=S.cheers[id];if(c&&c.from===getMe()){sharesOf(id).forEach(sh=>{Object.values(S.cheers).filter(k=>k.kind==='clap'&&k.share===sh.id).forEach(k=>drop('cheers',k.id));drop('cheers',sh.id)});drop('cheers',id);render(true);toast('Conquista removida.')}}
  else if(a==='estilo')estiloModal(false);
  else if(a==='prevEstilo')previewEstilo(id);
  else if(a==='saveEstilo')saveEstilo();
@@ -779,10 +807,10 @@ document.addEventListener('click',e=>{
  else if(a==='delScore'&&g){const n=clone(g);n.scores.splice(+b.dataset.i,1);put('goals',n)}
  else if(a==='setMe'){me=id;try{localStorage.setItem(ME,id)}catch(e){}render(true);toast('Olá, '+nameOf(id)+'!')}
  else if(a==='pickMe'){me=null;try{localStorage.removeItem(ME)}catch(e){}render(true)}
- else if(a==='like'&&g){if(!needMe())return;const k='like_'+g.id+'_'+getMe();if(S.cheers[k]){drop('cheers',k);render(true)}else{put('cheers',{id:k,goal:g.id,from:getMe(),kind:'like',at:Date.now()});if(g.member!==getMe())toast('+1 de energia para '+nameOf(g.member)+'!')}}
+ else if(a==='like'&&g){if(!needMe())return;if(g.member===getMe())return toast('Curtidas são para as metas dos outros.');const k='like_'+g.id+'_'+getMe();if(S.cheers[k]){drop('cheers',k);render(true)}else{put('cheers',{id:k,goal:g.id,from:getMe(),kind:'like',at:Date.now()});if(g.member!==getMe())toast('+1 de energia para '+nameOf(g.member)+'!')}}
  else if(a==='super'){if(getMe()===id&&energy(id)>=MAXE)superModal(id)}
  else if(a==='sufill'){$('s-text').value=b.dataset.t}
- else if(a==='cheer'&&g){if(!needMe())return;put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:b.dataset.t,at:Date.now()});toast('Incentivo enviado: +2 de energia para '+nameOf(g.member)+'!')}
+ else if(a==='cheer'&&g){if(!needMe())return;if(g.member===getMe())return toast('Incentivos são para as metas dos outros.');put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:b.dataset.t,at:Date.now()});toast('Incentivo enviado: +2 de energia para '+nameOf(g.member)+'!')}
  else if(a==='delCom'){const c=S.cheers[id];if(c&&c.from===getMe()){drop('cheers',id);render(true)}}
  else if(a==='moreCom'){open[id]=1;render(true)}
  else if(a==='goto'&&g){view=g.member;render(true);const el=$('g-'+g.id);if(el){el.scrollIntoView({behavior:'smooth',block:'end'});setTimeout(()=>{const i=$('cm-'+g.id);i&&i.focus({preventScroll:true})},400)}}
@@ -794,6 +822,7 @@ document.addEventListener('change',e=>{
  if(t.name==='gt'){editing.typed=true;$('g-fields').innerHTML=fieldsHtml(t.value)}
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='sh-msg'&&editing&&editing.kind==='share'){const c=S.cheers[editing.id];if(c)$('sh-wa').href='https://wa.me/?text='+encodeURIComponent(waText(c,e.target.value.trim()))}
  if(e.target.id==='g-title'&&editing&&!editing.typed){const v=e.target.value;for(const[k,t]of Object.entries(TYPES))if(t.re&&t.re.test(v)){setType(k);break}}
 });
 document.addEventListener('submit',e=>{
@@ -817,6 +846,7 @@ document.addEventListener('submit',e=>{
   if(!old&&getMe()&&getMe()!==view)g.by=getMe();
   closeModal();put('goals',g);toast(old?'Meta atualizada.':g.by?'Missão enviada para '+nameOf(view)+'!':'Meta criada! Agora é só registrar o progresso.');return;
  }
+ if(f.id==='shf'){const bid=editing.id,t=$('sh-msg').value.trim();if(!S.cheers[bid])return closeModal();const c={id:'sh_'+uid(),kind:'share',badge:bid,from:getMe(),at:Date.now()};if(t)c.text=t;closeModal();put('cheers',c);toast('Conquista compartilhada no mural da família!');return}
  if(f.id==='bf'){
   const title=$('b-title').value.trim();if(!title)return;const to=editing.id;
   const ic=($('sheet').querySelector('input[name=bi]:checked')||{}).value||'🏅';const goal=$('b-goal')?$('b-goal').value:'';
@@ -829,10 +859,11 @@ document.addEventListener('submit',e=>{
  if(a==='comment'){if(!needMe())return;const inp=$('cm-'+id),t=inp.value.trim();if(!t)return inp.focus();inp.value='';put('cheers',{id:'c_'+uid(),goal:id,from:getMe(),kind:'comment',text:t,at:Date.now()});toast(g.member!==getMe()?'Comentário enviado: +2 de energia para '+nameOf(g.member)+'!':'Comentário enviado!')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
+$('cele-sh').addEventListener('click',()=>{const id=$('cele-sh').dataset.id;closeCele();shareModal(id)});
 $('cele-ok').addEventListener('click',()=>{if($('cele-ok').dataset.play&&celeNext){const c=celeNext;celeNext=null;$('cele').classList.remove('wait');celebrate(c,'play');return}closeCele()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cele').hidden)closeCele();if(!$('modal').hidden)closeModal();if(!$('boom').hidden)closeBoom()}});
 $('boom-x').addEventListener('click',closeBoom);
-$('boom-like').addEventListener('click',()=>{const c=boomC;if(!c||!needMe())return;const g=goalsOf(c.from).slice(-1)[0];
+$('boom-like').addEventListener('click',()=>{const c=boomC;if(!c||!needMe()||c.from===getMe())return;const g=goalsOf(c.from).slice(-1)[0];
  if(g){put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:'Parabéns pelo super! 🎉',at:Date.now()});toast('Parabéns enviado para '+nameOf(c.from)+'!')}else toast(nameOf(c.from)+' ainda não tem metas para receber parabéns.');closeBoom()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mm')){if(d.open)delete mmClosed[d.dataset.id];else mmClosed[d.dataset.id]=1}},true);
 $('view').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},0));
