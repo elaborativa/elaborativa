@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metas da família 2027</title>
-<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, quilômetros e treinos para corrida, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e acompanha barras semanais, mensais e totais. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
+<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, quilômetros e treinos para corrida, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e os outros curtem, comentam e deixam incentivos num mural da família. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -95,6 +95,26 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .micro p{margin:-6px 0 0;font-size:14px;color:var(--mute)}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 20px;padding:10px 14px;background:var(--soft);border-radius:14px}
+.chip{min-height:44px;border-radius:999px;border:2px solid var(--c);background:var(--card);padding:0 16px;font-weight:600}
+.soc{border-top:1.5px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+.sr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.like{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+.like[aria-pressed=true]{background:#e0388c;border-color:#e0388c;color:#fff}
+.coms{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.coms li{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.coms li span{flex:1}
+.coms .x{border:0;background:none;color:var(--mute);width:32px;height:32px;font-size:18px;border-radius:8px;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:14px;font-weight:600}
+.feed{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:820px}
+.feed li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.feed .dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none;margin-top:6px}
+.feed p{margin:0}
+.fa{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.fa .like{min-height:40px;padding:0 12px;font-size:14px}
+.mural{margin-top:40px}
+.mural>p{color:var(--mute);margin:6px 0 16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
 .toast:empty{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -110,7 +130,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 <div class="wrap">
 <p class="year">2027</p>
 <h1>Metas da família</h1>
-<p>Cada pessoa escolhe suas metas para o ano e divide cada uma em micro metas: por semana, por mês, por página, por passo.</p>
+<p>Cada pessoa escolhe suas metas para o ano e divide cada uma em micro metas. A família acompanha, curte e incentiva.</p>
 <nav class="tabs" id="tabs" aria-label="Pessoas da família"></nav>
 </div>
 </header>
@@ -154,8 +174,8 @@ const TYPES={
 };
 for(const t of Object.values(TYPES))if(t.multi)t.f=[...t.tr.flatMap(([k,,,ps])=>ps.map(([p,l,d])=>[k+'_'+p,l,d])),[t.sc.k,t.sc.l,t.sc.d]];
 const PER=[['day','Hoje',()=>today()],['week','Esta semana',()=>weekStart()],['month','Este mês',()=>monthStart()],['total','No total',()=>'']];
-const S={members:{},goals:{}};
-let db=null,mode='wait',loaded={members:false,goals:false},view='family',editing=null,pendingRender=false;
+const S={members:{},goals:{},cheers:{}};
+let db=null,mode='wait',loaded={members:false,goals:false,cheers:false},open={},view='family',editing=null,pendingRender=false;
 const LS='metas-familia-2027';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -177,7 +197,7 @@ function fmt(v,type,uu){
 function toast(t){const el=$('toast');el.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>el.textContent='',3500)}
 
 /* ---------- armazenamento ---------- */
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.members=j.members||{};S.goals=j.goals||{}}}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.members=j.members||{};S.goals=j.goals||{};S.cheers=j.cheers||{}}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 const chain={};
 function write(k,fn){chain[k]=(chain[k]||Promise.resolve()).then(fn).catch(()=>toast('Não foi possível salvar. Peça ao dono do app acesso para editar.'))}
@@ -235,10 +255,54 @@ function render(force){
  pendingRender=false;
  renderTabs();
  const v=$('view');
- if(mode==='wait'||(mode==='db'&&!(loaded.members&&loaded.goals))){v.innerHTML='<p class="status">Carregando as metas…</p>';return}
+ if(mode==='wait'||(mode==='db'&&!(loaded.members&&loaded.goals&&loaded.cheers))){v.innerHTML='<p class="status">Carregando as metas…</p>';return}
  const ms=members();
  if(view!=='family'&&!S.members[view])view='family';
- v.innerHTML=view==='family'?family(ms):person(S.members[view]);
+ v.innerHTML=whoBar(ms)+(view==='family'?family(ms):person(S.members[view]));
+}
+const ME='metas-familia-eu';
+let me=null;try{me=localStorage.getItem(ME)}catch(e){}
+const getMe=()=>me&&S.members[me]?me:null;
+const nameOf=id=>(S.members[id]||{}).name||'Alguém';
+const colorOf=id=>(S.members[id]||{}).color||'#5b6b7a';
+const CHEERS=['Parabéns!','Força, você consegue!','Orgulho de você!','Continue assim!','Bora junto?'];
+function whoBar(ms){
+ if(!ms.length)return '';
+ const cur=getMe();
+ if(cur)return '<div class="who">Você está como <b style="color:'+esc(colorOf(cur))+'">'+esc(nameOf(cur))+'</b><button class="link" data-a="pickMe">trocar</button></div>';
+ return '<div class="who" id="who"><b>Quem é você?</b> Escolha para curtir e incentivar: '+ms.map(m=>'<button class="chip" data-a="setMe" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'">'+esc(m.name)+'</button>').join('')+'</div>';
+}
+function needMe(){if(getMe())return true;toast('Primeiro diga quem é você, no topo da página.');window.scrollTo({top:$('view').offsetTop-20,behavior:'smooth'});return false}
+const cheersOf=(gid,kind)=>Object.values(S.cheers).filter(c=>c.goal===gid&&c.kind===kind).sort((a,b)=>(a.at||0)-(b.at||0));
+function when(t,ex){const d=new Date(t),k=ymd(d),y=new Date();y.setDate(y.getDate()-1);const hh=' às '+pad(d.getHours())+':'+pad(d.getMinutes());
+ return k===today()?'hoje'+(ex?hh:''):k===ymd(y)?'ontem':br(k)}
+function names(ids){const n=ids.map(nameOf);return n.length<3?n.join(' e '):n.slice(0,-1).join(', ')+' e '+n[n.length-1]}
+function likeBtn(gid){const L=cheersOf(gid,'like'),on=!!getMe()&&L.some(c=>c.from===getMe());
+ return '<button class="like" data-a="like" data-id="'+esc(gid)+'" aria-pressed="'+on+'">♥ '+(on?'Curtido':'Curtir')+(L.length?' · '+L.length:'')+'</button>'}
+function social(g){
+ const id=esc(g.id),L=cheersOf(g.id,'like'),C=cheersOf(g.id,'comment'),show=open[g.id]?C:C.slice(-3);
+ return '<div class="soc"><div class="sr">'+likeBtn(g.id)+(L.length?'<span class="tag">Curtido por '+esc(names(L.map(c=>c.from)))+'</span>':'')+'</div>'+
+ (C.length>show.length?'<button class="link" data-a="moreCom" data-id="'+id+'" style="justify-self:start;min-height:0">Ver os '+C.length+' comentários</button>':'')+
+ (show.length?'<ul class="coms">'+show.map(c=>'<li><span><b style="color:'+esc(colorOf(c.from))+'">'+esc(nameOf(c.from))+'</b> '+esc(c.text)+' <span class="tag">'+when(c.at,1)+'</span></span>'+(c.from===getMe()?'<button class="x" data-a="delCom" data-id="'+esc(c.id)+'" aria-label="Apagar comentário">×</button>':'')+'</li>').join('')+'</ul>':'')+
+ '<div class="chips">'+CHEERS.map(t=>'<button data-a="cheer" data-id="'+id+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
+ '<form class="addstep" data-a="comment" data-id="'+id+'"><input id="cm-'+id+'" maxlength="300" placeholder="Escreva um incentivo" aria-label="Escreva um incentivo"><button class="btn">Enviar</button></form></div>';
+}
+function feed(){
+ const it=[],lim=Date.now()-14*864e5,q=s=>'“'+esc(s)+'”';
+ for(const g of Object.values(S.goals)){
+  if(!S.members[g.member])continue;
+  if(g.created>lim)it.push({t:g.created,ex:1,who:g.member,g,txt:'criou a meta '+q(g.title)});
+  for(const e of g.log||[]){const t=e.t||Date.parse(e.d+'T12:00');if(t<lim)continue;
+   it.push({t,ex:!!e.t,who:g.member,g,txt:g.type==='habit'?'cumpriu '+q(g.title)+' hoje':'registrou '+esc(fmt(+e.v,g.type,e.k&&unitOf(g,e.k)))+' em '+q(g.title)})}
+  for(const sc of g.scores||[]){const t=sc.at||Date.parse(sc.d+'T12:00');if(t<lim)continue;
+   it.push({t,ex:!!sc.at,who:g.member,g,txt:g.type==='run'?'fez '+esc(sc.t)+' em '+esc(fmt(+sc.v,'run',['minuto','minutos'])):'lançou nota '+esc((+sc.v).toLocaleString('pt-BR'))+' em '+esc(sc.t)})}
+ }
+ for(const c of Object.values(S.cheers)){const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
+  it.push({t:c.at,ex:1,c:1,who:c.from,g,txt:'para '+esc(nameOf(g.member))+', em '+q(g.title)+': '+q(c.text)})}
+ it.sort((a,b)=>b.t-a.t);
+ const list=it.slice(0,30);
+ return '<section class="mural"><h2>Mural da família</h2><p>O que cada um fez nos últimos 14 dias. Curta e deixe um incentivo!</p>'+
+ (list.length?'<ul class="feed">'+list.map(x=>'<li style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
 }
 const members=()=>Object.values(S.members).sort((a,b)=>(a.created||0)-(b.created||0));
 const goalsOf=id=>Object.values(S.goals).filter(g=>g.member===id).sort((a,b)=>(a.created||0)-(b.created||0));
@@ -259,7 +323,7 @@ function family(ms){
   const gs=goalsOf(m.id),avg=gs.length?Math.round(gs.reduce((a,g)=>a+ratio(g),0)/gs.length*100):0;
   return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+'</span></div>'+
   (gs.length?'<div><span class="big">'+avg+'%</span> <span class="tag">de progresso médio</span></div><div class="mini">'+gs.map(g=>{const p=Math.round(ratio(g)*100);return '<div class="bar"><div class="bl"><span>'+esc(g.title)+'</span><b>'+p+'%</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>':'<p class="info" style="margin:0">Ainda sem metas. Toque para criar.</p>')+'</button>';
- }).join('')+'</div>';
+ }).join('')+'</div>'+feed();
 }
 function person(m){
  const gs=goalsOf(m.id);
@@ -282,7 +346,7 @@ function goalCard(g,m){
  const st=g.steps||[],scs=g.scores||[],from=Math.max(0,scs.length-6);
  const ta=g.type==='school'?triAvg(g):null;
  const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(ta&&scs.some(x=>x.tri)?'<p class="tip">Média por trimestre: '+ta.map((v,i)=>(i+1)+'º '+(v==null?'—':(Math.round(v*10)/10).toLocaleString('pt-BR'))).join(' · ')+'</p>':'')+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+(s.tri?s.tri+'º trimestre':br(s.d))+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"'+(g.type==='school'?' style="flex-wrap:wrap"><select id="tri-'+id+'" aria-label="Trimestre" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===curTri()?' selected':'')+'>'+n+'º trimestre</option>').join('')+'</select':'')+'><input id="sn-'+id+'"'+(g.type==='school'?' style="flex:1 1 100%;order:-1"':'')+' placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="'+(g.type==='run'?'Min':'Nota')+'" aria-label="'+(g.type==='run'?'Tempo em minutos':'Nota')+'" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
- return '<article class="card" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
+ return '<article class="card" id="g-'+id+'" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
  (info.length?'<p class="info">'+esc(info.join(' · '))+'</p>':'')+
  bars(g).filter(b=>b.l!=='Micro metas').map(b=>barHtml(b)).join('')+
  (tp?'<p class="tip">'+esc(tp)+'</p>':'')+ctrl+
@@ -290,7 +354,7 @@ function goalCard(g,m){
  '<p class="sub">Micro metas'+(st.length?' · '+st.filter(s=>s.done).length+' de '+st.length:'')+'</p>'+
  (st.length?'<div class="tr" style="margin-top:0"><i style="width:'+Math.round(st.filter(s=>s.done).length/st.length*100)+'%"></i></div>':'')+
  '<ul class="steps">'+st.map((s,i)=>'<li class="'+(s.done?'ok':'')+'"><input type="checkbox" id="st-'+id+'-'+i+'" data-a="step" data-id="'+id+'" data-i="'+i+'"'+(s.done?' checked':'')+'><label for="st-'+id+'-'+i+'">'+esc(s.t)+'</label><button class="x" data-a="delStep" data-id="'+id+'" data-i="'+i+'" aria-label="Remover micro meta">×</button></li>').join('')+'</ul>'+
- '<form class="addstep" data-a="addStep" data-id="'+id+'"><input id="ns-'+id+'" placeholder="Nova micro meta" aria-label="Nova micro meta"><button class="btn">Adicionar</button></form></article>';
+ '<form class="addstep" data-a="addStep" data-id="'+id+'"><input id="ns-'+id+'" placeholder="Nova micro meta" aria-label="Nova micro meta"><button class="btn">Adicionar</button></form>'+social(g)+'</article>';
 }
 
 /* ---------- modais ---------- */
@@ -327,8 +391,8 @@ document.addEventListener('click',e=>{
  const del=e.target.closest('#m-del,#g-del');
  if(del){
   if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Toque de novo para confirmar';return}
-  if(del.id==='m-del'){const id=editing.id;goalsOf(id).forEach(g=>drop('goals',g.id));drop('members',id);view='family';toast('Pessoa removida.')}
-  else{drop('goals',editing.id);toast('Meta excluída.')}
+  if(del.id==='m-del'){const id=editing.id;goalsOf(id).forEach(g=>{Object.values(S.cheers).filter(c=>c.goal===g.id).forEach(c=>drop('cheers',c.id));drop('goals',g.id)});drop('members',id);view='family';toast('Pessoa removida.')}
+  else{Object.values(S.cheers).filter(c=>c.goal===editing.id).forEach(c=>drop('cheers',c.id));drop('goals',editing.id);toast('Meta excluída.')}
   closeModal();render(true);return;
  }
  const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM'||b.type==='checkbox')return;
@@ -338,9 +402,16 @@ document.addEventListener('click',e=>{
  else if(a==='editMember')memberModal(S.members[id]);
  else if(a==='newGoal')goalModal(null,{type:b.dataset.type,title:b.dataset.title});
  else if(a==='editGoal'&&g)goalModal(g);
- else if(a==='toggleToday'&&g){const n=clone(g),t=today();n.log=n.log||[];const i=n.log.findIndex(x=>x.d===t);if(i>=0)n.log.splice(i,1);else{n.log.push({d:t,v:1});toast('Muito bem! Registrado.')}put('goals',n)}
+ else if(a==='toggleToday'&&g){const n=clone(g),t=today();n.log=n.log||[];const i=n.log.findIndex(x=>x.d===t);if(i>=0)n.log.splice(i,1);else{n.log.push({d:t,v:1,t:Date.now()});toast('Muito bem! Registrado.')}put('goals',n)}
  else if(a==='undo'&&g){const n=clone(g);(n.log||[]).pop();put('goals',n)}
  else if(a==='delScore'&&g){const n=clone(g);n.scores.splice(+b.dataset.i,1);put('goals',n)}
+ else if(a==='setMe'){me=id;try{localStorage.setItem(ME,id)}catch(e){}render(true);toast('Olá, '+nameOf(id)+'!')}
+ else if(a==='pickMe'){me=null;try{localStorage.removeItem(ME)}catch(e){}render(true)}
+ else if(a==='like'&&g){if(!needMe())return;const k='like_'+g.id+'_'+getMe();if(S.cheers[k]){drop('cheers',k);render(true)}else put('cheers',{id:k,goal:g.id,from:getMe(),kind:'like',at:Date.now()})}
+ else if(a==='cheer'&&g){if(!needMe())return;put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:b.dataset.t,at:Date.now()});toast('Incentivo enviado para '+nameOf(g.member)+'!')}
+ else if(a==='delCom'){const c=S.cheers[id];if(c&&c.from===getMe()){drop('cheers',id);render(true)}}
+ else if(a==='moreCom'){open[id]=1;render(true)}
+ else if(a==='goto'&&g){view=g.member;render(true);const el=$('g-'+g.id);if(el){el.scrollIntoView({behavior:'smooth',block:'end'});setTimeout(()=>{const i=$('cm-'+g.id);i&&i.focus({preventScroll:true})},400)}}
  else if(a==='delStep'&&g){const n=clone(g);n.steps.splice(+b.dataset.i,1);put('goals',n)}
 });
 document.addEventListener('change',e=>{
@@ -370,8 +441,9 @@ document.addEventListener('submit',e=>{
   closeModal();put('goals',g);toast(old?'Meta atualizada.':'Meta criada! Agora é só registrar o progresso.');return;
  }
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
- if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k}:{d:today(),v});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
- if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value===''||(g.type==='run'&&!(v>0)))return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);const tri=$('tri-'+id);n.scores.push(tri?{d:today(),t:nm,v,tri:+tri.value}:{d:today(),t:nm,v});put('goals',n);toast(g.type==='run'?'Tempo salvo.':'Nota salva.')}
+ if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k,t:Date.now()}:{d:today(),v,t:Date.now()});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
+ if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value===''||(g.type==='run'&&!(v>0)))return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);const tri=$('tri-'+id);n.scores.push(tri?{d:today(),t:nm,v,tri:+tri.value,at:Date.now()}:{d:today(),t:nm,v,at:Date.now()});put('goals',n);toast(g.type==='run'?'Tempo salvo.':'Nota salva.')}
+ if(a==='comment'){if(!needMe())return;const inp=$('cm-'+id),t=inp.value.trim();if(!t)return inp.focus();inp.value='';put('cheers',{id:'c_'+uid(),goal:id,from:getMe(),kind:'comment',text:t,at:Date.now()});toast('Comentário enviado!')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
@@ -390,7 +462,7 @@ renderTabs();
 (async()=>{
  try{
   const d=window.claude&&await window.claude.use('db');
-  if(d){clearTimeout(timer);db=d;mode='db';loaded={members:false,goals:false};S.members={};S.goals={};$('status').textContent='';render(true);sub('members');sub('goals')}
+  if(d){clearTimeout(timer);db=d;mode='db';loaded={members:false,goals:false,cheers:false};S.members={};S.goals={};S.cheers={};$('status').textContent='';render(true);sub('members');sub('goals');sub('cheers')}
   else if(mode==='wait'){clearTimeout(timer);useLocal('As metas estão sendo salvas só neste aparelho.')}
  }catch(err){clearTimeout(timer);if(mode==='wait')useLocal('As metas estão sendo salvas só neste aparelho.')}
 })();
