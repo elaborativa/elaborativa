@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metas da família 2027</title>
-<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, páginas para leitura, valores para dinheiro, horas para estudo e passos livres. Cada pessoa registra o progresso e acompanha barras semanais, mensais e totais. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
+<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e acompanha barras semanais, mensais e totais. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,8 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .done{color:var(--ink);background:var(--sun);border-radius:6px;padding:0 6px;font-size:13px;font-weight:700;color:var(--deep)}
 .tip{margin:0;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}
 .log{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.log input{width:120px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.log select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px;max-width:100%}
+.log input{width:110px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
 .mark{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--c);background:transparent;font-weight:700}
 .mark[aria-pressed=true]{background:var(--c);color:#fff}
 .recent{font-size:13px;color:var(--mute);margin:0}
@@ -129,10 +130,25 @@ const TYPES={
   f:[['total','Total de páginas do livro',''],['day','Páginas por dia',10],['week','Páginas por semana',''],['end','Terminar até','','date']],re:/\bler\b|livro|leitura|bíblia|biblia|páginas/i},
  money:{n:'Dinheiro',ex:'Juntar dinheiro para a viagem',u:['real','reais'],hint:'Quanto juntar no total e quanto guardar por mês.',
   f:[['total','Valor total (R$)',''],['month','Guardar por mês (R$)','']],re:/juntar|economi|guardar|poupar|dinheiro|dívida|divida|investir|r\$/i},
+ school:{n:'Escola',ex:'Passar de ano com média 8',multi:1,hint:'Organize o estudo da semana e acompanhe as notas do boletim.',
+  tr:[['hours','Horas de estudo',['hora','horas'],[['day','Horas de estudo por dia',''],['week','Horas de estudo por semana',6]]],
+      ['tasks','Tarefas e trabalhos',['tarefa','tarefas'],[['week','Tarefas por semana','']]],
+      ['read','Leituras da escola',['capítulo','capítulos'],[['week','Capítulos por semana','']]]],
+  sc:{k:'avg',l:'Média desejada (0 a 10)',d:7,max:10,mode:'avg',name:'Nota',ph:'Matéria, ex.: Matemática',title:'Notas do boletim'},
+  re:/escola|colégio|colegio|boletim|bimestre|média|passar de ano|recupera|\bprova/i},
+ prep:{n:'Cursinho',ex:'Passar no ENEM',multi:1,hint:'Divida a preparação em questões, redações, simulados e horas de estudo.',
+  tr:[['q','Questões',['questão','questões'],[['day','Questões por dia',''],['week','Questões por semana',100]]],
+      ['red','Redações',['redação','redações'],[['week','Redações por semana',''],['month','Redações por mês',4]]],
+      ['sim','Simulados',['simulado','simulados'],[['month','Simulados por mês',2]]],
+      ['hours','Horas de estudo',['hora','horas'],[['week','Horas de estudo por semana','']]]],
+  sc:{k:'target',l:'Nota desejada no simulado',d:700,max:1000,mode:'best',name:'Simulado',ph:'Ex.: Simulado 1',title:'Notas dos simulados'},
+  re:/cursinho|enem|vestibular|simulado|redaç|redac|pré-vest|pre-vest|medicina|faculdade|universidade|\bsisu/i},
  study:{n:'Estudo',ex:'Estudar inglês',u:['hora','horas'],hint:'Quantas horas de estudo? Registre as horas de cada dia.',
-  f:[['week','Horas por semana',3],['month','Horas por mês',''],['total','Horas no ano','']],re:/estud|curso|aprender|inglês|ingles|espanhol|idioma|vestibular|enem|concurso|violão|piano|tocar/i},
+  f:[['week','Horas por semana',3],['month','Horas por mês',''],['total','Horas no ano','']],re:/estud|curso|aprender|inglês|ingles|espanhol|idioma|concurso|violão|piano|tocar/i},
  custom:{n:'Outra meta',ex:'Viajar em família',u:['',''],hint:'Quebre a meta em passos menores e vá marcando.',f:[]}
 };
+for(const t of Object.values(TYPES))if(t.multi)t.f=[...t.tr.flatMap(([k,,,ps])=>ps.map(([p,l,d])=>[k+'_'+p,l,d])),[t.sc.k,t.sc.l,t.sc.d]];
+const PER=[['day','Hoje',()=>today()],['week','Esta semana',()=>weekStart()],['month','Este mês',()=>monthStart()],['total','No total',()=>'']];
 const S={members:{},goals:{}};
 let db=null,mode='wait',loaded={members:false,goals:false},view='family',editing=null,pendingRender=false;
 const LS='metas-familia-2027';
@@ -147,10 +163,10 @@ const monthStart=()=>today().slice(0,8)+'01';
 const yearStart=()=>today().slice(0,4)+'-01-01';
 const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
 const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
-const sum=(g,from)=>(g.log||[]).filter(e=>e.d>=from).reduce((a,e)=>a+(+e.v||0),0);
-function fmt(v,type){
+const sum=(g,from,k)=>(g.log||[]).filter(e=>e.d>=from&&(!k||e.k===k)).reduce((a,e)=>a+(+e.v||0),0);
+function fmt(v,type,uu){
  if(type==='money')return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
- const u=(TYPES[type]||TYPES.custom).u,n=Math.round(v*10)/10;
+ const u=uu||(TYPES[type]||TYPES.custom).u||['',''],n=Math.round(v*10)/10;
  return n.toLocaleString('pt-BR')+(u[0]?' '+(n===1?u[0]:u[1]):'');
 }
 function toast(t){const el=$('toast');el.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>el.textContent='',3500)}
@@ -166,16 +182,26 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- cálculo ---------- */
 function bars(g){
- const f=g.f||{},out=[];
- for(const[k,l,from]of[['day','Hoje',today()],['week','Esta semana',weekStart()],['month','Este mês',monthStart()],['total','No total','']]){
+ const f=g.f||{},out=[],t=TYPES[g.type]||TYPES.custom;
+ if(t.multi){
+  for(const[k,l,u]of t.tr)for(const[p,pl,from]of PER){const goal=+f[k+'_'+p];if(goal>0)out.push({l:l+' · '+pl.toLowerCase(),v:sum(g,from(),k),goal,type:g.type,u})}
+  const sc=score(g);if(sc)out.push(sc);
+ }else for(const[k,l,from]of[['day','Hoje',today()],['week','Esta semana',weekStart()],['month','Este mês',monthStart()],['total','No total','']]){
   const goal=+f[k];if(goal>0)out.push({l,v:sum(g,from),goal,type:g.type});
  }
- if(g.type!=='custom'&&!(+f.total>0))out.push({l:'No ano',v:sum(g,yearStart()),goal:0,type:g.type});
+ if(g.type!=='custom'&&!t.multi&&!(+f.total>0))out.push({l:'No ano',v:sum(g,yearStart()),goal:0,type:g.type});
  const st=g.steps||[];
  if(st.length)out.push({l:'Micro metas',v:st.filter(s=>s.done).length,goal:st.length,txt:st.filter(s=>s.done).length+' de '+st.length});
  return out;
 }
-function ratio(g){const b=bars(g).filter(x=>x.goal>0);const main=['No total','Este mês','Esta semana','Hoje','Micro metas'].map(l=>b.find(x=>x.l===l)).find(Boolean);return main?Math.min(1,main.v/main.goal):0}
+function unitOf(g,k){const t=TYPES[g.type];const r=t&&t.tr&&t.tr.find(x=>x[0]===k);return r?r[2]:null}
+function score(g){
+ const t=TYPES[g.type];if(!t||!t.sc)return null;const s=g.scores||[];if(!s.length)return null;
+ const vals=s.map(x=>+x.v),v=t.sc.mode==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:Math.max(...vals);
+ return {l:t.sc.mode==='avg'?'Média das notas':'Melhor simulado',v,goal:+(g.f||{})[t.sc.k]||0,type:g.type,u:['','']};
+}
+function ratio(g){const b=bars(g).filter(x=>x.goal>0);
+ if((TYPES[g.type]||{}).multi)return b.length?b.reduce((a,x)=>a+Math.min(1,x.v/x.goal),0)/b.length:0;const main=['No total','Este mês','Esta semana','Hoje','Micro metas'].map(l=>b.find(x=>x.l===l)).find(Boolean);return main?Math.min(1,main.v/main.goal):0}
 function tip(g){
  const f=g.f||{};
  if(g.type==='reading'&&+f.total>0){
@@ -183,6 +209,11 @@ function tip(g){
   if(left<=0)return 'Livro concluído. Que tal escolher o próximo?';
   if(f.end){const d=daysBetween(today(),f.end)+1;if(d>0)return 'Faltam '+left+' páginas. Para terminar até '+br(f.end)+', leia cerca de '+Math.ceil(left/d)+' por dia.';return 'O prazo de '+br(f.end)+' passou. Faltam '+left+' páginas: defina um novo prazo.'}
   if(+f.day>0)return 'Faltam '+left+' páginas: cerca de '+Math.ceil(left/+f.day)+' dias no seu ritmo.';
+ }
+ const sc=score(g);
+ if(sc&&sc.goal>0){const nf=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
+  if(g.type==='school')return sc.v>=sc.goal?'Média '+nf(sc.v)+': acima da meta de '+nf(sc.goal)+'. Continue assim!':'Média atual '+nf(sc.v)+'. Faltam '+nf(sc.goal-sc.v)+' pontos para chegar a '+nf(sc.goal)+'.';
+  if(g.type==='prep')return sc.v>=sc.goal?'Melhor simulado: '+nf(sc.v)+'. Meta de '+nf(sc.goal)+' alcançada!':'Melhor simulado: '+nf(sc.v)+'. Faltam '+nf(sc.goal-sc.v)+' pontos para a meta de '+nf(sc.goal)+'.';
  }
  if(g.type==='money'&&+f.total>0&&+f.month>0){const left=+f.total-sum(g,'');if(left>0)return 'Faltam '+fmt(left,'money')+': cerca de '+Math.ceil(left/+f.month)+' meses guardando '+fmt(+f.month,'money')+'.';return 'Valor alcançado!'}
  return '';
@@ -208,9 +239,9 @@ function renderTabs(){
  '<button class="add" data-a="addMember">+ Pessoa</button>';
 }
 function barHtml(b,c){
- if(!b.goal)return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+fmt(b.v,b.type)+'</b></div></div>';
+ if(!b.goal)return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+fmt(b.v,b.type,b.u)+'</b></div></div>';
  const p=Math.min(100,Math.round(b.v/b.goal*100));
- const t=b.txt||(fmt(b.v,b.type)+' de '+fmt(b.goal,b.type));
+ const t=b.txt||(fmt(b.v,b.type,b.u)+' de '+fmt(b.goal,b.type,b.u));
  return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+(p>=100?'<span class="done">Concluído</span> ':'')+t+'</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>';
 }
 function family(ms){
@@ -224,8 +255,8 @@ function family(ms){
 function person(m){
  const gs=goalsOf(m.id);
  let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn pri" data-a="newGoal">+ Nova meta</button></div></div>';
- if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, páginas por dia, valor por mês, horas de estudo ou passos.</p><div class="starts">'+
-  [['habit','Fazer academia'],['reading','Ler um livro'],['money','Juntar dinheiro'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
+ if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
+  [['habit','Fazer academia'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
  return h+'<div class="grid">'+gs.map(g=>goalCard(g,m)).join('')+'</div>';
 }
 function goalCard(g,m){
@@ -236,14 +267,16 @@ function goalCard(g,m){
  const tp=tip(g);
  let ctrl='';
  if(g.type==='habit'){const on=log.some(e=>e.d===today());ctrl='<div class="log"><button class="mark" data-a="toggleToday" data-id="'+id+'" aria-pressed="'+on+'">'+(on?'✓ Feito hoje':'Marcar hoje como feito')+'</button></div>'}
+ else if(t.multi)ctrl='<form class="log" data-a="logAmount" data-id="'+id+'"><select id="trk-'+id+'" aria-label="O que você fez hoje">'+t.tr.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="Quantos?" aria-label="Quantidade"><button class="btn">Registrar hoje</button></form>';
  else if(g.type!=='custom')ctrl='<form class="log" data-a="logAmount" data-id="'+id+'"><input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="'+(g.type==='reading'?'Páginas':g.type==='money'?'R$':'Horas')+'" aria-label="Quanto você fez hoje"><button class="btn">Registrar hoje</button></form>';
- const rec=log.slice(-3).reverse().map(e=>br(e.d)+(g.type==='habit'?'':' · '+fmt(+e.v,g.type))).join('  |  ');
- const st=g.steps||[];
+ const rec=log.slice(-3).reverse().map(e=>br(e.d)+(g.type==='habit'?'':' · '+fmt(+e.v,g.type,unitOf(g,e.k)))).join('  |  ');
+ const st=g.steps||[],scs=g.scores||[],from=Math.max(0,scs.length-6);
+ const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+br(s.d)+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"><input id="sn-'+id+'" placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="Nota" aria-label="Nota" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
  return '<article class="card" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
  (info.length?'<p class="info">'+esc(info.join(' · '))+'</p>':'')+
  bars(g).filter(b=>b.l!=='Micro metas').map(b=>barHtml(b)).join('')+
  (tp?'<p class="tip">'+esc(tp)+'</p>':'')+ctrl+
- (log.length?'<p class="recent">Últimos registros: '+esc(rec)+' <button class="link" style="min-height:0;padding:0 4px" data-a="undo" data-id="'+id+'">desfazer último</button></p>':'')+
+ (log.length?'<p class="recent">Últimos registros: '+esc(rec)+' <button class="link" style="min-height:0;padding:0 4px" data-a="undo" data-id="'+id+'">desfazer último</button></p>':'')+scHtml+
  '<p class="sub">Micro metas'+(st.length?' · '+st.filter(s=>s.done).length+' de '+st.length:'')+'</p>'+
  (st.length?'<div class="tr" style="margin-top:0"><i style="width:'+Math.round(st.filter(s=>s.done).length/st.length*100)+'%"></i></div>':'')+
  '<ul class="steps">'+st.map((s,i)=>'<li class="'+(s.done?'ok':'')+'"><input type="checkbox" id="st-'+id+'-'+i+'" data-a="step" data-id="'+id+'" data-i="'+i+'"'+(s.done?' checked':'')+'><label for="st-'+id+'-'+i+'">'+esc(s.t)+'</label><button class="x" data-a="delStep" data-id="'+id+'" data-i="'+i+'" aria-label="Remover micro meta">×</button></li>').join('')+'</ul>'+
@@ -297,6 +330,7 @@ document.addEventListener('click',e=>{
  else if(a==='editGoal'&&g)goalModal(g);
  else if(a==='toggleToday'&&g){const n=clone(g),t=today();n.log=n.log||[];const i=n.log.findIndex(x=>x.d===t);if(i>=0)n.log.splice(i,1);else{n.log.push({d:t,v:1});toast('Muito bem! Registrado.')}put('goals',n)}
  else if(a==='undo'&&g){const n=clone(g);(n.log||[]).pop();put('goals',n)}
+ else if(a==='delScore'&&g){const n=clone(g);n.scores.splice(+b.dataset.i,1);put('goals',n)}
  else if(a==='delStep'&&g){const n=clone(g);n.steps.splice(+b.dataset.i,1);put('goals',n)}
 });
 document.addEventListener('change',e=>{
@@ -326,7 +360,8 @@ document.addEventListener('submit',e=>{
   closeModal();put('goals',g);toast(old?'Meta atualizada.':'Meta criada! Agora é só registrar o progresso.');return;
  }
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
- if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const n=clone(g);n.log=n.log||[];n.log.push({d:today(),v});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type)+'.')}
+ if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k}:{d:today(),v});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
+ if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value==='')return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);n.scores.push({d:today(),t:nm,v});put('goals',n);toast('Nota salva.')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
