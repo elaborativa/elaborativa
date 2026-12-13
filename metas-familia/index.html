@@ -115,9 +115,35 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 .fa .like{min-height:40px;padding:0 12px;font-size:14px}
 .mural{margin-top:40px}
 .mural>p{color:var(--mute);margin:6px 0 16px}
+.meter{display:grid;gap:6px}
+.mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.mh b{font:700 13px/1 Unbounded,sans-serif;letter-spacing:.02em}
+.mh .pts{color:var(--mute);font-weight:600}
+.combo{font:700 13px/1 Unbounded,sans-serif;background:var(--deep);color:var(--sun);padding:5px 8px;border-radius:6px;transform:skewX(-12deg)}
+:root:not([data-theme=light]) .combo{background:light-dark(var(--deep),var(--sun));color:light-dark(var(--sun),var(--deep))}
+.seg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;height:18px;padding:3px;border:2px solid var(--ink);border-radius:4px;transform:skewX(-18deg)}
+.seg i{background:var(--soft);border-radius:1px}
+.seg i.on{background:var(--sun)}
+.seg i.half{background:linear-gradient(90deg,var(--sun) 50%,var(--soft) 50%)}
+.meter.full .seg i{background:var(--red);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{background:var(--sun)}}
+.rule{font-size:13px;color:var(--mute);margin:0}
+.superbtn{min-height:48px;border:3px solid var(--deep);border-radius:12px;background:var(--sun);color:var(--deep);font:700 16px/1 Unbounded,sans-serif;padding:0 20px;animation:pulse 1s ease-in-out infinite alternate;justify-self:start}
+@keyframes pulse{to{transform:scale(1.05)}}
+.pcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:20px;display:grid;gap:10px;border-left:6px solid var(--c)}
+.feed li.sup{background:var(--sun);border-color:var(--deep);color:var(--deep)}
+.feed li.sup .tag,.feed li.sup .link{color:var(--deep)}
+.boom{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.boom[hidden]{display:none}
+.rays{position:absolute;width:250vmax;height:250vmax;left:50%;top:50%;margin:-125vmax 0 0 -125vmax;background:repeating-conic-gradient(#ff5a36 0 9deg,#ffd23f 9deg 18deg);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boom-in{position:relative;text-align:center;padding:16px}
+.boom-in p{margin:0;font:700 clamp(64px,19vw,190px)/1 Unbounded,sans-serif;color:var(--deep);-webkit-text-stroke:4px #fff;paint-order:stroke fill;animation:pop .6s cubic-bezier(.2,1.7,.4,1)}
+.boom-in div{display:inline-block;margin-top:14px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:18px;max-width:90vw}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
 .toast:empty{display:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -139,6 +165,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 <div id="view"><p class="status">Carregando as metas…</p></div>
 </main>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="boom" id="boom" hidden><div class="rays"></div><div class="boom-in"><p>SUPER!</p><div id="boom-t"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -297,12 +324,33 @@ function feed(){
   for(const sc of g.scores||[]){const t=sc.at||Date.parse(sc.d+'T12:00');if(t<lim)continue;
    it.push({t,ex:!!sc.at,who:g.member,g,txt:g.type==='run'?'fez '+esc(sc.t)+' em '+esc(fmt(+sc.v,'run',['minuto','minutos'])):'lançou nota '+esc((+sc.v).toLocaleString('pt-BR'))+' em '+esc(sc.t)})}
  }
- for(const c of Object.values(S.cheers)){const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
+ for(const c of Object.values(S.cheers)){if(c.kind==='super'){if(c.at>=lim&&S.members[c.from])it.push({t:c.at,ex:1,sup:1,who:c.from,txt:'soltou o SUPER! '+q(c.text)});continue}const g=S.goals[c.goal];if(c.kind!=='comment'||!g||c.at<lim)continue;
   it.push({t:c.at,ex:1,c:1,who:c.from,g,txt:'para '+esc(nameOf(g.member))+', em '+q(g.title)+': '+q(c.text)})}
  it.sort((a,b)=>b.t-a.t);
  const list=it.slice(0,30);
  return '<section class="mural"><h2>Mural da família</h2><p>O que cada um fez nos últimos 14 dias. Curta e deixe um incentivo!</p>'+
- (list.length?'<ul class="feed">'+list.map(x=>'<li style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
+ (list.length?'<ul class="feed">'+list.map(x=>x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="dot"></span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
+}
+const MAXE=20;
+const ownerOf=c=>(S.goals[c.goal]||{}).member;
+function lastSuper(mid){return Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===mid).reduce((a,c)=>Math.max(a,c.at||0),0)}
+function progDays(mid,since){const d=new Set();for(const g of Object.values(S.goals)){if(g.member!==mid)continue;
+ for(const e of g.log||[])if((e.t||Date.parse(e.d+'T12:00'))>since)d.add(e.d);
+ for(const x of g.scores||[])if((x.at||Date.parse(x.d+'T12:00'))>since)d.add(x.d);}return d}
+function energy(mid){const since=lastSuper(mid);let e=progDays(mid,since).size;
+ for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'?1:c.kind==='comment'?2:0;
+ return Math.min(MAXE,e)}
+function combo(mid){const d=progDays(mid,0),x=new Date();if(!d.has(ymd(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(ymd(x))){n++;x.setDate(x.getDate()-1)}return n}
+function meter(mid,big){
+ const e=energy(mid),full=e>=MAXE,cb=combo(mid),ns=Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===mid).length;
+ return '<div class="meter'+(full?' full':'')+'"><div class="mh"><b>'+(full?'SUPER PRONTO!':'ENERGIA')+'</b><span class="pts">'+e+' de '+MAXE+'</span>'+(cb>=2?'<span class="combo">COMBO x'+cb+'</span>':'')+(ns?'<span class="pts">· '+ns+(ns===1?' super solto':' supers soltos')+'</span>':'')+'</div>'+
+ '<div class="seg" role="img" aria-label="Energia: '+e+' de '+MAXE+'">'+Array.from({length:10},(_,i)=>'<i class="'+(e>=(i+1)*2?'on':e===i*2+1?'half':'')+'"></i>').join('')+'</div>'+
+ (big?(full?(getMe()===mid?'<button class="superbtn" data-a="super" data-id="'+esc(mid)+'">Soltar o super!</button>':'<p class="rule">A régua de '+esc(nameOf(mid))+' está cheia. Só falta soltar o super!</p>'):'<p class="rule">Enche com: curtida recebida +1 · incentivo recebido +2 · dia com progresso registrado +1. Dias seguidos com progresso fazem combo.</p>'):'')+'</div>';
+}
+function boom(name,text){$('boom-t').textContent=name+': '+text;$('boom').hidden=false;clearTimeout(boom.t);boom.t=setTimeout(()=>$('boom').hidden=true,4000)}
+function superModal(mid){
+ editing={kind:'super',id:mid};
+ openModal('<h2>Sua régua encheu!</h2><form id="sf"><p style="margin:0">Hora de soltar o super. Escolha ou escreva seu grito de guerra: ele vai para o mural da família.</p><div class="chips">'+['Ninguém me segura em 2027!','Rumo à meta!','Família, bora junto!','Obrigado pela força, família!'].map(t=>'<button type="button" data-a="sufill" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><label>Grito de guerra<input id="s-text" maxlength="80" required placeholder="Ex.: Ninguém me segura em 2027!"></label><div class="row"><button type="button" class="btn" data-close>Agora não</button><button class="superbtn" style="animation:none">Soltar!</button></div></form>');
 }
 const members=()=>Object.values(S.members).sort((a,b)=>(a.created||0)-(b.created||0));
 const goalsOf=id=>Object.values(S.goals).filter(g=>g.member===id).sort((a,b)=>(a.created||0)-(b.created||0));
@@ -321,13 +369,13 @@ function family(ms){
  if(!ms.length)return '<div class="empty"><h2>Quem vai ter metas em 2027?</h2><p>Comece adicionando as pessoas da família. Depois, cada uma escolhe suas metas e as divide em micro metas.</p><button class="btn pri" data-a="addMember">Adicionar a primeira pessoa</button></div>';
  return '<div class="head"><h2>Como a família está indo</h2></div><div class="grid">'+ms.map(m=>{
   const gs=goalsOf(m.id),avg=gs.length?Math.round(gs.reduce((a,g)=>a+ratio(g),0)/gs.length*100):0;
-  return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+'</span></div>'+
+  return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+'</span></div>'+meter(m.id)+
   (gs.length?'<div><span class="big">'+avg+'%</span> <span class="tag">de progresso médio</span></div><div class="mini">'+gs.map(g=>{const p=Math.round(ratio(g)*100);return '<div class="bar"><div class="bl"><span>'+esc(g.title)+'</span><b>'+p+'%</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>':'<p class="info" style="margin:0">Ainda sem metas. Toque para criar.</p>')+'</button>';
  }).join('')+'</div>'+feed();
 }
 function person(m){
  const gs=goalsOf(m.id);
- let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn pri" data-a="newGoal">+ Nova meta</button></div></div>';
+ let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn pri" data-a="newGoal">+ Nova meta</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>';
  if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, km de corrida, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
   [['habit','Fazer academia'],['run','Correr 5 km'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
  return h+'<div class="grid">'+gs.map(g=>goalCard(g,m)).join('')+'</div>';
@@ -407,8 +455,10 @@ document.addEventListener('click',e=>{
  else if(a==='delScore'&&g){const n=clone(g);n.scores.splice(+b.dataset.i,1);put('goals',n)}
  else if(a==='setMe'){me=id;try{localStorage.setItem(ME,id)}catch(e){}render(true);toast('Olá, '+nameOf(id)+'!')}
  else if(a==='pickMe'){me=null;try{localStorage.removeItem(ME)}catch(e){}render(true)}
- else if(a==='like'&&g){if(!needMe())return;const k='like_'+g.id+'_'+getMe();if(S.cheers[k]){drop('cheers',k);render(true)}else put('cheers',{id:k,goal:g.id,from:getMe(),kind:'like',at:Date.now()})}
- else if(a==='cheer'&&g){if(!needMe())return;put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:b.dataset.t,at:Date.now()});toast('Incentivo enviado para '+nameOf(g.member)+'!')}
+ else if(a==='like'&&g){if(!needMe())return;const k='like_'+g.id+'_'+getMe();if(S.cheers[k]){drop('cheers',k);render(true)}else{put('cheers',{id:k,goal:g.id,from:getMe(),kind:'like',at:Date.now()});if(g.member!==getMe())toast('+1 de energia para '+nameOf(g.member)+'!')}}
+ else if(a==='super'){if(getMe()===id&&energy(id)>=MAXE)superModal(id)}
+ else if(a==='sufill'){$('s-text').value=b.dataset.t}
+ else if(a==='cheer'&&g){if(!needMe())return;put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:b.dataset.t,at:Date.now()});toast('Incentivo enviado: +2 de energia para '+nameOf(g.member)+'!')}
  else if(a==='delCom'){const c=S.cheers[id];if(c&&c.from===getMe()){drop('cheers',id);render(true)}}
  else if(a==='moreCom'){open[id]=1;render(true)}
  else if(a==='goto'&&g){view=g.member;render(true);const el=$('g-'+g.id);if(el){el.scrollIntoView({behavior:'smooth',block:'end'});setTimeout(()=>{const i=$('cm-'+g.id);i&&i.focus({preventScroll:true})},400)}}
@@ -430,6 +480,7 @@ document.addEventListener('submit',e=>{
   const m=old?{...clone(old),name}:{id:uid(),name,color:COLORS[Object.keys(S.members).length%COLORS.length],created:Date.now()};
   if(!old)view=m.id;closeModal();put('members',m);return;
  }
+ if(f.id==='sf'){const t=$('s-text').value.trim(),mid=editing.id;if(!t)return;closeModal();put('cheers',{id:'s_'+uid(),from:mid,kind:'super',text:t,at:Date.now()});boom(nameOf(mid),t);return}
  if(f.id==='gf'){
   const title=$('g-title').value.trim();if(!title)return;
   const type=$('sheet').querySelector('input[name=gt]:checked').value;
@@ -443,10 +494,11 @@ document.addEventListener('submit',e=>{
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
  if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k,t:Date.now()}:{d:today(),v,t:Date.now()});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
  if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value===''||(g.type==='run'&&!(v>0)))return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);const tri=$('tri-'+id);n.scores.push(tri?{d:today(),t:nm,v,tri:+tri.value,at:Date.now()}:{d:today(),t:nm,v,at:Date.now()});put('goals',n);toast(g.type==='run'?'Tempo salvo.':'Nota salva.')}
- if(a==='comment'){if(!needMe())return;const inp=$('cm-'+id),t=inp.value.trim();if(!t)return inp.focus();inp.value='';put('cheers',{id:'c_'+uid(),goal:id,from:getMe(),kind:'comment',text:t,at:Date.now()});toast('Comentário enviado!')}
+ if(a==='comment'){if(!needMe())return;const inp=$('cm-'+id),t=inp.value.trim();if(!t)return inp.focus();inp.value='';put('cheers',{id:'c_'+uid(),goal:id,from:getMe(),kind:'comment',text:t,at:Date.now()});toast(g.member!==getMe()?'Comentário enviado: +2 de energia para '+nameOf(g.member)+'!':'Comentário enviado!')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)closeModal();$('boom').hidden=true}});
+$('boom').addEventListener('click',()=>$('boom').hidden=true);
 $('view').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},0));
 
 /* ---------- início ---------- */
