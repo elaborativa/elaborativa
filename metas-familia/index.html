@@ -140,7 +140,7 @@ const TYPES={
       ['tasks','Tarefas e trabalhos',['tarefa','tarefas'],[['week','Tarefas por semana','']]],
       ['read','Leituras da escola',['capítulo','capítulos'],[['week','Capítulos por semana','']]]],
   sc:{k:'avg',l:'Média desejada (0 a 10)',d:7,max:10,mode:'avg',name:'Nota',ph:'Matéria, ex.: Matemática',title:'Notas do boletim'},
-  re:/escola|colégio|colegio|boletim|bimestre|média|passar de ano|recupera|\bprova/i},
+  re:/escola|colégio|colegio|boletim|trimestre|média|passar de ano|recupera|\bprova/i},
  prep:{n:'Cursinho',ex:'Passar no ENEM',multi:1,hint:'Divida a preparação em questões, redações, simulados e horas de estudo.',
   tr:[['q','Questões',['questão','questões'],[['day','Questões por dia',''],['week','Questões por semana',100]]],
       ['red','Redações',['redação','redações'],[['week','Redações por semana',''],['month','Redações por mês',4]]],
@@ -199,6 +199,8 @@ function bars(g){
  if(st.length)out.push({l:'Micro metas',v:st.filter(s=>s.done).length,goal:st.length,txt:st.filter(s=>s.done).length+' de '+st.length});
  return out;
 }
+const curTri=()=>{const m=new Date().getMonth()+1;return m<=4?1:m<=8?2:3};
+function triAvg(g){return [1,2,3].map(n=>{const v=(g.scores||[]).filter(x=>x.tri===n).map(x=>+x.v);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})}
 function unitOf(g,k){const t=TYPES[g.type];const r=t&&t.tr&&t.tr.find(x=>x[0]===k);return r?r[2]:null}
 function score(g){
  const t=TYPES[g.type];if(!t||!t.sc)return null;const s=g.scores||[];if(!s.length)return null;
@@ -278,7 +280,8 @@ function goalCard(g,m){
  else if(g.type!=='custom')ctrl='<form class="log" data-a="logAmount" data-id="'+id+'"><input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="'+(g.type==='reading'?'Páginas':g.type==='money'?'R$':'Horas')+'" aria-label="Quanto você fez hoje"><button class="btn">Registrar hoje</button></form>';
  const rec=log.slice(-3).reverse().map(e=>br(e.d)+(g.type==='habit'?'':' · '+fmt(+e.v,g.type,unitOf(g,e.k)))).join('  |  ');
  const st=g.steps||[],scs=g.scores||[],from=Math.max(0,scs.length-6);
- const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+br(s.d)+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"><input id="sn-'+id+'" placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="'+(g.type==='run'?'Min':'Nota')+'" aria-label="'+(g.type==='run'?'Tempo em minutos':'Nota')+'" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
+ const ta=g.type==='school'?triAvg(g):null;
+ const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(ta&&scs.some(x=>x.tri)?'<p class="tip">Média por trimestre: '+ta.map((v,i)=>(i+1)+'º '+(v==null?'—':(Math.round(v*10)/10).toLocaleString('pt-BR'))).join(' · ')+'</p>':'')+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+(s.tri?s.tri+'º trimestre':br(s.d))+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"'+(g.type==='school'?' style="flex-wrap:wrap"><select id="tri-'+id+'" aria-label="Trimestre" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===curTri()?' selected':'')+'>'+n+'º trimestre</option>').join('')+'</select':'')+'><input id="sn-'+id+'"'+(g.type==='school'?' style="flex:1 1 100%;order:-1"':'')+' placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="'+(g.type==='run'?'Min':'Nota')+'" aria-label="'+(g.type==='run'?'Tempo em minutos':'Nota')+'" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
  return '<article class="card" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
  (info.length?'<p class="info">'+esc(info.join(' · '))+'</p>':'')+
  bars(g).filter(b=>b.l!=='Micro metas').map(b=>barHtml(b)).join('')+
@@ -368,7 +371,7 @@ document.addEventListener('submit',e=>{
  }
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
  if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k}:{d:today(),v});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
- if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value===''||(g.type==='run'&&!(v>0)))return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);n.scores.push({d:today(),t:nm,v});put('goals',n);toast(g.type==='run'?'Tempo salvo.':'Nota salva.')}
+ if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value===''||(g.type==='run'&&!(v>0)))return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);const tri=$('tri-'+id);n.scores.push(tri?{d:today(),t:nm,v,tri:+tri.value}:{d:today(),t:nm,v});put('goals',n);toast(g.type==='run'?'Tempo salvo.':'Nota salva.')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
