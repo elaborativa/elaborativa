@@ -14,6 +14,7 @@
 --red:#ff5a36;--deep:#1d1a3a;--sun:#ffd23f;--hbg:var(--red);--hink:var(--deep);--tabcur:#fff;--onred:#fff;--fd:"Bricolage Grotesque",sans-serif;--fb:Figtree,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -30,7 +31,7 @@ button{cursor:pointer}
 .tabs button[aria-current=true]{background:var(--hink);color:var(--tabcur)}
 .tabs .dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .tabs .add{border-style:dashed}
-main{padding:28px 0 60px}
+main.wrap{padding-top:28px;padding-bottom:140px}
 .status{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:14px}
 .status:empty{display:none}
 h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
@@ -141,7 +142,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .boom-in p{margin:0;font:700 clamp(64px,19vw,190px)/1 var(--fd);color:var(--deep);-webkit-text-stroke:4px #fff;paint-order:stroke fill;animation:pop .6s cubic-bezier(.2,1.7,.4,1)}
 .boom-in div{display:inline-block;margin-top:14px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:18px;max-width:90vw}
 @keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
 .toast:empty{display:none}
 .mis,.rew{margin:-4px 0 0;font-size:14px;font-weight:600}
 .rew{background:var(--soft);border-radius:10px;padding:6px 10px;justify-self:start}
@@ -162,6 +163,46 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .icons input:checked+span{border:3px solid var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
 .icons input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
 .feed li.bdg{border-color:var(--sun);border-width:2px}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(620px,100%);z-index:8;background:var(--card);border-top:1.5px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding:8px 6px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.06)}
+@media(min-width:620px){.bnav{border:1.5px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0}}
+.bnav button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mute);padding:6px 8px;border-radius:14px;min-width:60px;min-height:48px}
+.bnav button[aria-current=page]{background:var(--soft);color:var(--ink)}
+.bnav button[aria-current=page] svg{color:var(--red)}
+.bnav .plus{width:60px;height:60px;min-width:60px;border-radius:50%;background:var(--red);color:var(--onred);margin-top:-30px;place-content:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+:root[data-estilo=algodao] .bnav .plus{box-shadow:0 8px 20px color-mix(in srgb,var(--red) 40%,transparent)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.ch h3{margin:0;font:700 20px/1.2 var(--fd);display:flex;align-items:center;gap:8px}
+.ch .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.prof{display:grid;justify-items:center;gap:10px;text-align:center;margin-bottom:20px}
+.pav{width:88px;height:88px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 40px/1 var(--fd);border:4px solid var(--card);box-shadow:0 0 0 3px var(--c)}
+.prof .meter{width:min(100%,460px);text-align:left}
+.pnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,460px);background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px}
+.pnum b{display:block;font:700 26px/1.1 var(--fd)}.pnum span{font-size:13px;color:var(--mute)}
+.estrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.est.small{flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative}
+.est.small::after{position:absolute;top:8px;right:8px;width:22px;height:22px}
+.est.small .et b{font-size:15px}
+.plist{padding:6px 18px}.plist button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;border:0;border-bottom:1.5px solid var(--line);background:none;font-weight:700;text-align:left;padding:8px 0}
+.plist button:last-child{border-bottom:0}.plist button span{font-weight:500;color:var(--mute);font-size:14px}
+.cele{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--deep) 80%,transparent);padding:20px}
+.cele[hidden]{display:none}
+.cele-rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--sun) 35%,transparent) 0 8deg,transparent 8deg 16deg);opacity:0;transition:opacity .4s}
+.cele.go .cele-rays{opacity:1;animation:spin 14s linear infinite}
+.cele-in{position:relative;background:var(--card);color:var(--ink);border-radius:28px;padding:28px 24px 22px;width:min(380px,100%);text-align:center;display:grid;justify-items:center;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.cele.go .cele-in{animation:cin .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cin{from{transform:scale(.6);opacity:0}}
+.cbadge{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle at 35% 30%,#fff7c2,var(--sun) 60%);box-shadow:0 0 0 8px color-mix(in srgb,var(--sun) 35%,transparent),inset 0 -8px 0 rgba(0,0,0,.12);margin-top:-80px}
+.cele.wait .cbadge{animation:wob 1.2s ease-in-out infinite;filter:saturate(.8)}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.04)}}
+.cele.go .cbadge{animation:bpop .9s cubic-bezier(.2,1.8,.4,1),shine 1.6s .9s ease-in-out infinite}
+@keyframes bpop{0%{transform:scale(.1) rotate(-200deg)}70%{transform:scale(1.15) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes shine{50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--sun) 20%,transparent),0 0 40px var(--sun),inset 0 -8px 0 rgba(0,0,0,.12)}}
+.ck{margin:6px 0 0;font:700 13px/1 var(--fd);letter-spacing:.12em;color:var(--red)}
+.cele-in h2{font-size:26px;margin:0}
+.cs{margin:0 0 8px;color:var(--mute)}
+.cele-c{position:absolute;inset:0;pointer-events:none}
+.cele-c i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 /* ---------- estilos escolhidos por cada pessoa ---------- */
 :root[data-estilo]{color-scheme:light;--card:#fff}
 :root[data-estilo=tangerina]{--bg:#FFF6EA;--ink:#22163D;--soft:#FFEBD3;--line:#F1DFC8;--mute:#665a78;--red:#FF7A1A;--deep:#22163D;--sun:#FFC800;--hbg:#FF7A1A;--hink:#22163D;--tabcur:#fff;--onred:#22163D}
@@ -211,6 +252,8 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 </main>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 <div class="boom" id="boom" hidden><div class="rays"></div><div class="boom-in"><p>SUPER!</p><div id="boom-t"></div></div></div>
+<nav class="bnav" id="bnav" aria-label="Navegação principal"></nav>
+<div class="cele" id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="cele-t"><div class="cele-rays" aria-hidden="true"></div><div class="cele-c" id="cele-c" aria-hidden="true"></div><div class="cele-in"><div class="cbadge" id="cele-i" aria-hidden="true"></div><p class="ck" id="cele-k"></p><h2 id="cele-t"></h2><p class="cs" id="cele-s"></p><button class="btn pri" id="cele-ok">Fechar</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -330,8 +373,10 @@ function render(force){
  const v=$('view');
  if(mode==='wait'||(mode==='db'&&!(loaded.members&&loaded.goals&&loaded.cheers))){v.innerHTML='<p class="status">Carregando as metas…</p>';return}
  const ms=members();
- if(view!=='family'&&!S.members[view])view='family';
- v.innerHTML=whoBar(ms)+(view==='family'?family(ms):person(S.members[view]));
+ if(!['family','conq','eu'].includes(view)&&!S.members[view])view='family';
+ renderNav();
+ setTimeout(checkNewBadges,0);
+ v.innerHTML=(view==='eu'?'':whoBar(ms))+(view==='family'?family(ms):view==='conq'?conqView(ms):view==='eu'?profile(ms):person(S.members[view]));
  if(getMe()&&estShown!==getMe()&&!hasEstilo()&&$('modal').hidden){estShown=getMe();estiloModal(true)}
 }
 const ME='metas-familia-eu';
@@ -468,7 +513,7 @@ function estiloModal(first){
  openModal('<h2 id="est-t">'+(first?'Escolha o seu estilo':'Trocar estilo')+'</h2><p class="info">'+(getMe()?'Cada pessoa do grupo escolhe o seu. ':'')+'Toque num estilo e a tela muda na hora para você ver como fica.</p>'+
  '<div class="estilos" role="radiogroup" aria-labelledby="est-t">'+Object.entries(ESTILOS).map(([k,e])=>
   '<button type="button" class="est" role="radio" aria-checked="'+(k===cur)+'" data-a="prevEstilo" data-id="'+k+'">'+
-  '<span class="mini" aria-hidden="true" style="background:'+e.bg+';--mh:'+e.hi+'"><span class="h" style="background:'+e.h+';font-family:'+esc(e.f)+'">Oi!</span><span class="s">'+[0,1,2,3,4].map(i=>'<i style="background:'+(i<3?e.c[3]:'rgba(0,0,0,.1)')+'"></i>').join('')+'</span><span class="p"><i style="width:36px;background:'+e.c[1]+'"></i><i style="width:24px;background:'+e.c[2]+'"></i></span></span>'+
+  miniHtml(e)+
   '<span class="et"><b style="font-family:'+esc(e.f)+'">'+e.n+'</b><span>'+e.d+'</span><span class="cores" aria-hidden="true">'+e.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></span></button>').join('')+'</div>'+
  '<div class="row">'+(first?'':'<button class="btn" data-close>Cancelar</button>')+'<button class="btn pri" data-a="saveEstilo">'+(first?'Começar a jogar!':'Salvar estilo')+'</button></div>'+
  '<p class="rule" style="margin-top:12px">Você pode mudar o estilo quando quiser, no botão Estilo lá em cima.</p>');
@@ -493,6 +538,55 @@ function badgeModal(mid){const m=S.members[mid];if(!m)return;editing={kind:'badg
  (gs.length?'<label>Ligada a qual meta? (opcional)<select id="b-goal"><option value="">Nenhuma</option>'+gs.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')+'</select></label>':'')+
  '<label>Recado (opcional)<input id="b-msg" maxlength="120" placeholder="Ex.: Você merece! Orgulho de você."></label>'+
  '<div class="row"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Entregar conquista</button></div></form>')}
+/* ---------- navegação de baixo, conquistas da família e perfil ---------- */
+const NICO={"home": "<path d=\"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/>", "award": "<circle cx=\"12\" cy=\"9\" r=\"6\"/><path d=\"M8.5 14 7 22l5-3 5 3-1.5-8\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>"};
+const svgI=(k,w)=>'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round">'+NICO[k]+'</svg>';
+function miniHtml(e){return '<span class="mini" aria-hidden="true" style="background:'+e.bg+';--mh:'+e.hi+'"><span class="h" style="background:'+e.h+';font-family:'+esc(e.f)+'">Oi!</span><span class="s">'+[0,1,2,3,4].map(i=>'<i style="background:'+(i<3?e.c[3]:'rgba(0,0,0,.1)')+'"></i>').join('')+'</span><span class="p"><i style="width:36px;background:'+e.c[1]+'"></i><i style="width:24px;background:'+e.c[2]+'"></i></span></span>'}
+function renderNav(){const me_=getMe(),cur=view==='family'?'mural':view==='conq'?'conq':view==='eu'?'eu':(me_&&view===me_?'mis':'');
+ const it=(k,ic,l,a,id)=>'<button data-a="'+a+'"'+(id?' data-id="'+id+'"':'')+(cur===k?' aria-current="page"':'')+'>'+svgI(ic)+'<span>'+l+'</span></button>';
+ $('bnav').innerHTML=it('mural','home','Mural','view','family')+it('mis','target','Missões','navMis')+
+ '<button class="plus" data-a="navPlus" aria-label="'+(S.members[view]&&me_&&view!==me_?'Dar missão para '+esc(nameOf(view)):'Nova meta')+'">'+svgI('plus',3)+'</button>'+
+ it('conq','award','Conquistas','view','conq')+it('eu','user','Eu','view','eu')}
+function conqView(ms){if(!ms.length)return family(ms);const me_=getMe();const order=me_?[S.members[me_],...ms.filter(m=>m.id!==me_)]:ms;
+ return '<div class="head"><h2>Conquistas da família</h2></div><p class="info" style="margin:0 0 18px">Comemore as vitórias de cada um. Toque em “Dar conquista” para entregar uma. Cada conquista vale +3 de energia para quem recebe.</p>'+
+ order.map(m=>'<div class="ch" style="--c:'+esc(m.color)+'"><h3><span class="dot"></span>'+(m.id===me_?'Suas conquistas':esc(m.name))+'</h3><button class="btn" data-a="newBadge" data-id="'+esc(m.id)+'">🏅 Dar conquista</button></div>'+shelf(m)).join('')}
+function profile(ms){const me_=getMe();
+ if(!ms.length)return family(ms);
+ if(!me_)return '<div class="empty"><h2>Quem é você?</h2><p>Escolha o seu nome para curtir, incentivar, dar missões e ter o seu estilo.</p><div class="starts">'+ms.map(m=>'<button class="chip" data-a="setMe" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'">'+esc(m.name)+'</button>').join('')+'</div></div>';
+ const m=S.members[me_],gs=goalsOf(me_),nb=badgesOf(me_).length,ns=Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===me_).length,cur=curEstilo();
+ return '<section class="prof"><div class="pav" style="--c:'+esc(m.color)+'" aria-hidden="true">'+esc((m.name||'?').slice(0,1).toUpperCase())+'</div><h2>'+esc(m.name)+'</h2>'+meter(me_)+
+ '<div class="pnum"><div><b>'+gs.length+'</b><span>'+(gs.length===1?'meta':'metas')+'</span></div><div><b>'+nb+'</b><span>'+(nb===1?'conquista':'conquistas')+'</span></div><div><b>'+ns+'</b><span>supers</span></div></div></section>'+
+ '<section class="shelf"><div class="mh"><b id="est-p">SEU ESTILO</b></div><div class="estrow" role="radiogroup" aria-labelledby="est-p">'+Object.entries(ESTILOS).map(([k,e])=>'<button type="button" class="est small" role="radio" aria-checked="'+(k===cur)+'" data-a="setEstilo" data-id="'+k+'">'+miniHtml(e)+'<span class="et"><b style="font-family:'+esc(e.f)+'">'+e.n+'</b></span></button>').join('')+'</div></section>'+
+ '<section class="shelf plist"><button data-a="view" data-id="'+esc(me_)+'">Minhas missões<span>'+gs.length+' →</span></button><button data-a="editMember" data-id="'+esc(me_)+'">Editar meu nome</button><button data-a="toggleSnd" aria-pressed="'+soundOn()+'">Sons das conquistas<span>'+(soundOn()?'Ligados 🔊':'Desligados 🔇')+'</span></button><button data-a="pickMe">Trocar de pessoa<span>Você está como '+esc(m.name)+'</span></button></section>'}
+function setEstilo(k){if(!ESTILOS[k])return;try{localStorage.setItem(EST,k)}catch(e){}const me_=getMe();if(me_&&S.members[me_].estilo!==k)put('members',{...S.members[me_],estilo:k});else render(true);toast('Estilo '+ESTILOS[k].n+' ativado!')}
+/* ---------- comemoração das conquistas (animação + som) ---------- */
+const SND='metas-familia-som',SEEN='metas-familia-vistas-';
+const soundOn=()=>{try{return localStorage.getItem(SND)!=='off'}catch(e){return true}};
+let actx=null,celeNext=null;
+function fanfare(){if(!soundOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t0=actx.currentTime+.03;
+ const tone=(f,st,d,v,type)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(v,t0+st+.015);g.gain.exponentialRampToValueAtTime(.0008,t0+st+d);o.connect(g).connect(actx.destination);o.start(t0+st);o.stop(t0+st+d+.05)};
+ [[523.25,0],[659.25,.11],[783.99,.22]].forEach(([f,st])=>tone(f,st,.16,.2));
+ [1046.5,1318.5,1567.98].forEach(f=>tone(f,.36,.9,.12));tone(261.63,.36,.9,.14,'sine');
+ for(let i=0;i<9;i++)tone(1800+Math.random()*1600,.5+i*.07,.12,.05,'sine');
+}catch(e){}}
+function seenKey(){return SEEN+(getMe()||'')}
+function seenAt(){try{return +localStorage.getItem(seenKey())||0}catch(e){return 0}}
+function markSeen(t){try{localStorage.setItem(seenKey(),String(Math.max(t,seenAt())))}catch(e){}}
+function burst(){const c=$('cele-c');const cols=['#FFC800','#FF4FA3','#2F5BFF','#00BFA6','#FF7A1A','#8B5CF6','#C6F432'];
+ c.innerHTML=Array.from({length:60},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%cols.length]+';animation-delay:'+(Math.random()*.6).toFixed(2)+'s;animation-duration:'+(1.6+Math.random()*1.4).toFixed(2)+'s;--r:'+(Math.random()*720-360|0)+'deg;--x:'+(Math.random()*160-80|0)+'px;'+(i%3?'':'border-radius:50%;')+'"></i>').join('')}
+function celebrate(c,mode){const w=$('cele');
+ $('cele-i').textContent=c.icon||'🏅';
+ $('cele-k').textContent=mode==='give'?'CONQUISTA ENTREGUE!':'CONQUISTA DESBLOQUEADA!';
+ $('cele-t').textContent=c.title;
+ $('cele-s').textContent=mode==='give'?nameOf(c.to)+' ganhou +3 de energia.':'Dada por '+nameOf(c.from)+(c.text?': “'+c.text+'”':'.')+(mode&&mode.more?' E tem mais '+mode.more+' esperando por você!':'');
+ w.hidden=false;w.classList.remove('go');void w.offsetWidth;
+ if(mode==='give'||mode==='play'){w.classList.add('go');burst();fanfare();$('cele-ok').textContent='Fechar';$('cele-ok').dataset.play=''}
+ else{w.classList.add('wait');$('cele-ok').textContent='Abrir conquista 🔊';$('cele-ok').dataset.play='1';celeNext=c}
+ setTimeout(()=>$('cele-ok').focus(),60)}
+function closeCele(){$('cele').hidden=true;$('cele').classList.remove('go','wait');$('cele-c').innerHTML='';render(true)}
+function checkNewBadges(){const me_=getMe();if(!me_||!$('cele').hidden||!$('modal').hidden)return;
+ const nw=badgesOf(me_).filter(c=>c.from!==me_&&(c.at||0)>seenAt());if(!nw.length)return;
+ markSeen(nw[0].at);celebrate(nw[0],{more:nw.length-1})}
 /* ---------- modais ---------- */
 function openModal(html){$('sheet').innerHTML=html;$('modal').hidden=false;setTimeout(()=>{if($('sheet').contains(document.activeElement))return;const i=$('sheet').querySelector('input:not([type=radio]),textarea');i&&i.focus()},30)}
 function closeModal(){$('modal').hidden=true;$('sheet').innerHTML='';editing=null;applyEstilo();if(pendingRender)render(true)}
@@ -537,6 +631,10 @@ document.addEventListener('click',e=>{
  const a=b.dataset.a,id=b.dataset.id,g=id&&S.goals[id];
  if(a==='view'){view=id;render(true);window.scrollTo({top:0})}
  else if(a==='addMember')memberModal();
+ else if(a==='navMis'){if(getMe()){view=getMe();render(true);window.scrollTo({top:0})}else{view='eu';render(true);window.scrollTo({top:0});toast('Primeiro escolha quem é você.')}}
+ else if(a==='navPlus'){if(!members().length){memberModal();return}if(!S.members[view]){if(!getMe()){view='eu';render(true);toast('Primeiro escolha quem é você.');return}view=getMe();render(true)}goalModal(null,{})}
+ else if(a==='setEstilo')setEstilo(id);
+ else if(a==='toggleSnd'){try{localStorage.setItem(SND,soundOn()?'off':'on')}catch(e){}render(true);if(soundOn())fanfare();toast(soundOn()?'Sons ligados.':'Sons desligados.')}
  else if(a==='newBadge'){if(!needMe())return;badgeModal(id)}
  else if(a==='delBadge'){const c=S.cheers[id];if(c&&c.from===getMe()){drop('cheers',id);render(true);toast('Conquista removida.')}}
  else if(a==='estilo')estiloModal(false);
@@ -592,7 +690,7 @@ document.addEventListener('submit',e=>{
   const title=$('b-title').value.trim();if(!title)return;const to=editing.id;
   const ic=($('sheet').querySelector('input[name=bi]:checked')||{}).value||'🏅';const goal=$('b-goal')?$('b-goal').value:'';
   const c={id:'b_'+uid(),kind:'badge',from:getMe(),to,title,icon:ic,at:Date.now()};if(goal)c.goal=goal;const msg=$('b-msg').value.trim();if(msg)c.text=msg;
-  closeModal();put('cheers',c);toast('Conquista entregue: +3 de energia para '+nameOf(to)+'!');return;
+  closeModal();if(to===getMe())markSeen(c.at);put('cheers',c);celebrate(c,'give');return;
  }
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
  if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k,t:Date.now()}:{d:today(),v,t:Date.now()});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
@@ -600,7 +698,8 @@ document.addEventListener('submit',e=>{
  if(a==='comment'){if(!needMe())return;const inp=$('cm-'+id),t=inp.value.trim();if(!t)return inp.focus();inp.value='';put('cheers',{id:'c_'+uid(),goal:id,from:getMe(),kind:'comment',text:t,at:Date.now()});toast(g.member!==getMe()?'Comentário enviado: +2 de energia para '+nameOf(g.member)+'!':'Comentário enviado!')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)closeModal();$('boom').hidden=true}});
+$('cele-ok').addEventListener('click',()=>{if($('cele-ok').dataset.play&&celeNext){const c=celeNext;celeNext=null;$('cele').classList.remove('wait');celebrate(c,'play');return}closeCele()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cele').hidden)closeCele();if(!$('modal').hidden)closeModal();$('boom').hidden=true}});
 $('boom').addEventListener('click',()=>$('boom').hidden=true);
 $('view').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},0));
 
