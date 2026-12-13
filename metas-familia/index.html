@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metas da família 2027</title>
-<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e acompanha barras semanais, mensais e totais. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
+<meta name="claude:search" content="Aplicativo de resoluções de ano novo para a família, onde cada pessoa cadastra suas metas para 2027. Ao criar uma meta, abrem-se micro metas de acordo com o tipo: vezes por semana e por mês para exercício, quilômetros e treinos para corrida, páginas para leitura, valores para dinheiro, notas e horas de estudo para a escola, questões, redações e simulados para o cursinho, e passos livres. Cada pessoa registra o progresso e acompanha barras semanais, mensais e totais. Lembra um rastreador de hábitos ou planner de metas, com faixa vermelha festiva e confetes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -124,8 +124,13 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 Unbounded,sans-serif;margin:0}
 {
 const COLORS=['#ff5a36','#2f6fde','#8a3ffc','#e0388c','#0f9b8e','#d98a00','#5b6b7a'];
 const TYPES={
+ run:{n:'Corrida',ex:'Correr 5 km',multi:1,hint:'Defina os quilômetros e os treinos. Cada corrida registrada conta como um treino.',
+  tr:[['km','Quilômetros',['km','km'],[['week','Km por semana',10],['month','Km por mês',''],['total','Km no ano','']]],
+      ['runs','Treinos de corrida',['treino','treinos'],[['week','Treinos por semana',3],['month','Treinos por mês','']],'km']],
+  sc:{k:'time',l:'Tempo desejado na prova (minutos, opcional)',d:'',max:600,mode:'min',name:'Prova',ph:'Ex.: 5 km do parque',title:'Tempos de provas e testes (minutos)'},
+  re:/corr|corrida|maratona|\bkm\b|\b5k\b|\b10k\b|pace/i},
  habit:{n:'Exercício ou hábito',ex:'Fazer academia',u:['vez','vezes'],hint:'Quantas vezes você quer fazer? Cada dia que fizer, marque no app.',
-  f:[['week','Vezes por semana',3],['month','Vezes por mês',12],['min','Minutos por vez (opcional)','']],re:/academia|treino|treinar|malhar|corr|caminh|nadar|natação|pedal|bike|yoga|pilates|exerc|dançar|futebol|medita|beber água|acordar/i},
+  f:[['week','Vezes por semana',3],['month','Vezes por mês',12],['min','Minutos por vez (opcional)','']],re:/academia|treino|treinar|malhar|caminh|nadar|natação|pedal|bike|yoga|pilates|exerc|dançar|futebol|medita|beber água|acordar/i},
  reading:{n:'Leitura',ex:'Ler o livro Dom Casmurro',u:['página','páginas'],hint:'Divida o livro em páginas. Registre quantas leu em cada dia.',
   f:[['total','Total de páginas do livro',''],['day','Páginas por dia',10],['week','Páginas por semana',''],['end','Terminar até','','date']],re:/\bler\b|livro|leitura|bíblia|biblia|páginas/i},
  money:{n:'Dinheiro',ex:'Juntar dinheiro para a viagem',u:['real','reais'],hint:'Quanto juntar no total e quanto guardar por mês.',
@@ -184,7 +189,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function bars(g){
  const f=g.f||{},out=[],t=TYPES[g.type]||TYPES.custom;
  if(t.multi){
-  for(const[k,l,u]of t.tr)for(const[p,pl,from]of PER){const goal=+f[k+'_'+p];if(goal>0)out.push({l:l+' · '+pl.toLowerCase(),v:sum(g,from(),k),goal,type:g.type,u})}
+  for(const[k,l,u]of t.tr)for(const[p,pl,from]of PER){const goal=+f[k+'_'+p];if(goal>0)out.push({l:l+' · '+pl.toLowerCase(),v:t.tr.find(x=>x[0]===k)[4]?(g.log||[]).filter(e=>e.d>=from()&&e.k===t.tr.find(x=>x[0]===k)[4]).length:sum(g,from(),k),goal,type:g.type,u})}
   const sc=score(g);if(sc)out.push(sc);
  }else for(const[k,l,from]of[['day','Hoje',today()],['week','Esta semana',weekStart()],['month','Este mês',monthStart()],['total','No total','']]){
   const goal=+f[k];if(goal>0)out.push({l,v:sum(g,from),goal,type:g.type});
@@ -197,11 +202,12 @@ function bars(g){
 function unitOf(g,k){const t=TYPES[g.type];const r=t&&t.tr&&t.tr.find(x=>x[0]===k);return r?r[2]:null}
 function score(g){
  const t=TYPES[g.type];if(!t||!t.sc)return null;const s=g.scores||[];if(!s.length)return null;
- const vals=s.map(x=>+x.v),v=t.sc.mode==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:Math.max(...vals);
- return {l:t.sc.mode==='avg'?'Média das notas':'Melhor simulado',v,goal:+(g.f||{})[t.sc.k]||0,type:g.type,u:['','']};
+ const md=t.sc.mode,vals=s.map(x=>+x.v),v=md==='avg'?vals.reduce((a,b)=>a+b,0)/vals.length:md==='min'?Math.min(...vals):Math.max(...vals),goal=+(g.f||{})[t.sc.k]||0;
+ if(md==='min')return {l:'Melhor tempo',v,goal,inv:1,type:g.type,u:['minuto','minutos'],txt:fmt(v,g.type,['minuto','minutos'])+(goal?' (meta: '+fmt(goal,g.type,['minuto','minutos'])+')':'')};
+ return {l:md==='avg'?'Média das notas':'Melhor simulado',v,goal,type:g.type,u:['','']};
 }
 function ratio(g){const b=bars(g).filter(x=>x.goal>0);
- if((TYPES[g.type]||{}).multi)return b.length?b.reduce((a,x)=>a+Math.min(1,x.v/x.goal),0)/b.length:0;const main=['No total','Este mês','Esta semana','Hoje','Micro metas'].map(l=>b.find(x=>x.l===l)).find(Boolean);return main?Math.min(1,main.v/main.goal):0}
+ if((TYPES[g.type]||{}).multi)return b.length?b.reduce((a,x)=>a+Math.min(1,x.inv?x.goal/x.v:x.v/x.goal),0)/b.length:0;const main=['No total','Este mês','Esta semana','Hoje','Micro metas'].map(l=>b.find(x=>x.l===l)).find(Boolean);return main?Math.min(1,main.v/main.goal):0}
 function tip(g){
  const f=g.f||{};
  if(g.type==='reading'&&+f.total>0){
@@ -213,6 +219,7 @@ function tip(g){
  const sc=score(g);
  if(sc&&sc.goal>0){const nf=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
   if(g.type==='school')return sc.v>=sc.goal?'Média '+nf(sc.v)+': acima da meta de '+nf(sc.goal)+'. Continue assim!':'Média atual '+nf(sc.v)+'. Faltam '+nf(sc.goal-sc.v)+' pontos para chegar a '+nf(sc.goal)+'.';
+  if(g.type==='run'){const m=x=>fmt(x,'run',['minuto','minutos']);return sc.v<=sc.goal?'Melhor tempo: '+m(sc.v)+'. Meta de '+m(sc.goal)+' alcançada!':'Melhor tempo: '+m(sc.v)+'. Faltam '+m(sc.v-sc.goal)+' para chegar a '+m(sc.goal)+'.'}
   if(g.type==='prep')return sc.v>=sc.goal?'Melhor simulado: '+nf(sc.v)+'. Meta de '+nf(sc.goal)+' alcançada!':'Melhor simulado: '+nf(sc.v)+'. Faltam '+nf(sc.goal-sc.v)+' pontos para a meta de '+nf(sc.goal)+'.';
  }
  if(g.type==='money'&&+f.total>0&&+f.month>0){const left=+f.total-sum(g,'');if(left>0)return 'Faltam '+fmt(left,'money')+': cerca de '+Math.ceil(left/+f.month)+' meses guardando '+fmt(+f.month,'money')+'.';return 'Valor alcançado!'}
@@ -240,7 +247,7 @@ function renderTabs(){
 }
 function barHtml(b,c){
  if(!b.goal)return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+fmt(b.v,b.type,b.u)+'</b></div></div>';
- const p=Math.min(100,Math.round(b.v/b.goal*100));
+ const p=Math.min(100,Math.round((b.inv?b.goal/b.v:b.v/b.goal)*100));
  const t=b.txt||(fmt(b.v,b.type,b.u)+' de '+fmt(b.goal,b.type,b.u));
  return '<div class="bar"><div class="bl"><span>'+b.l+'</span><b>'+(p>=100?'<span class="done">Concluído</span> ':'')+t+'</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>';
 }
@@ -255,8 +262,8 @@ function family(ms){
 function person(m){
  const gs=goalsOf(m.id);
  let h='<div class="head"><h2>Metas de '+esc(m.name)+'</h2><div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button><button class="btn pri" data-a="newGoal">+ Nova meta</button></div></div>';
- if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
-  [['habit','Fazer academia'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
+ if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, km de corrida, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
+  [['habit','Fazer academia'],['run','Correr 5 km'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
  return h+'<div class="grid">'+gs.map(g=>goalCard(g,m)).join('')+'</div>';
 }
 function goalCard(g,m){
@@ -267,11 +274,11 @@ function goalCard(g,m){
  const tp=tip(g);
  let ctrl='';
  if(g.type==='habit'){const on=log.some(e=>e.d===today());ctrl='<div class="log"><button class="mark" data-a="toggleToday" data-id="'+id+'" aria-pressed="'+on+'">'+(on?'✓ Feito hoje':'Marcar hoje como feito')+'</button></div>'}
- else if(t.multi)ctrl='<form class="log" data-a="logAmount" data-id="'+id+'"><select id="trk-'+id+'" aria-label="O que você fez hoje">'+t.tr.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="Quantos?" aria-label="Quantidade"><button class="btn">Registrar hoje</button></form>';
+ else if(t.multi){const lt=t.tr.filter(x=>!x[4]);ctrl='<form class="log" data-a="logAmount" data-id="'+id+'">'+(lt.length>1?'<select id="trk-'+id+'" aria-label="O que você fez hoje">'+lt.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select>':'<input type="hidden" id="trk-'+id+'" value="'+lt[0][0]+'">')+'<input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="'+(lt.length>1?'Quantos?':'Km de hoje')+'" aria-label="Quantidade"><button class="btn">Registrar '+(g.type==='run'?'corrida':'hoje')+'</button></form>'}
  else if(g.type!=='custom')ctrl='<form class="log" data-a="logAmount" data-id="'+id+'"><input type="number" inputmode="decimal" min="0" step="any" id="amt-'+id+'" placeholder="'+(g.type==='reading'?'Páginas':g.type==='money'?'R$':'Horas')+'" aria-label="Quanto você fez hoje"><button class="btn">Registrar hoje</button></form>';
  const rec=log.slice(-3).reverse().map(e=>br(e.d)+(g.type==='habit'?'':' · '+fmt(+e.v,g.type,unitOf(g,e.k)))).join('  |  ');
  const st=g.steps||[],scs=g.scores||[],from=Math.max(0,scs.length-6);
- const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+br(s.d)+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"><input id="sn-'+id+'" placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="Nota" aria-label="Nota" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
+ const scHtml=t.sc?'<p class="sub">'+t.sc.title+'</p>'+(scs.length?'<ul class="steps">'+scs.slice(from).map((s,j)=>'<li><span style="flex:1">'+esc(s.t)+' <span class="tag">'+br(s.d)+'</span></span><b>'+esc((+s.v).toLocaleString('pt-BR'))+'</b><button class="x" data-a="delScore" data-id="'+id+'" data-i="'+(from+j)+'" aria-label="Remover nota">×</button></li>').join('')+'</ul>':'')+'<form class="addstep" data-a="addScore" data-id="'+id+'"><input id="sn-'+id+'" placeholder="'+t.sc.ph+'" aria-label="'+t.sc.ph+'"><input id="sv-'+id+'" type="number" inputmode="decimal" min="0" max="'+t.sc.max+'" step="any" placeholder="'+(g.type==='run'?'Min':'Nota')+'" aria-label="'+(g.type==='run'?'Tempo em minutos':'Nota')+'" style="flex:0 0 86px"><button class="btn">Salvar</button></form>':'';
  return '<article class="card" style="--c:'+esc(m.color)+'"><div class="gh"><span class="tag">'+t.n+'</span><button class="link" data-a="editGoal" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>'+
  (info.length?'<p class="info">'+esc(info.join(' · '))+'</p>':'')+
  bars(g).filter(b=>b.l!=='Micro metas').map(b=>barHtml(b)).join('')+
@@ -361,7 +368,7 @@ document.addEventListener('submit',e=>{
  }
  const a=f.dataset.a,id=f.dataset.id,g=S.goals[id];if(!g)return;
  if(a==='logAmount'){const inp=$('amt-'+id),v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0))return inp.focus();const sel=$('trk-'+id),k=sel&&sel.value,n=clone(g);n.log=n.log||[];n.log.push(k?{d:today(),v,k}:{d:today(),v});inp.value='';put('goals',n);toast('Registrado: '+fmt(v,g.type,k&&unitOf(g,k))+'.');const s2=$('trk-'+id);if(s2)s2.value=k}
- if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value==='')return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);n.scores.push({d:today(),t:nm,v});put('goals',n);toast('Nota salva.')}
+ if(a==='addScore'){const t=TYPES[g.type],vi=$('sv-'+id),v=parseFloat(String(vi.value).replace(',','.'));if(!(v>=0)||vi.value===''||(g.type==='run'&&!(v>0)))return vi.focus();const n=clone(g);n.scores=n.scores||[];const nm=$('sn-'+id).value.trim()||t.sc.name+' '+(n.scores.length+1);n.scores.push({d:today(),t:nm,v});put('goals',n);toast(g.type==='run'?'Tempo salvo.':'Nota salva.')}
  if(a==='addStep'){const inp=$('ns-'+id),t=inp.value.trim();if(!t)return;const n=clone(g);n.steps=n.steps||[];n.steps.push({t,done:false});inp.value='';put('goals',n);const again=$('ns-'+id);again&&again.focus()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
