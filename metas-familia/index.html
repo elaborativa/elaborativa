@@ -327,6 +327,17 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .chr .cn{flex:1}
 .sheet .chr input[type=number]{width:68px;min-height:40px;padding:6px 8px}
 .chr:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.days button{min-width:0;min-height:44px;padding:0;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:14px}
+.days button[aria-selected=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
+.sh3{margin:0;font:700 18px/1.2 var(--fd)}
+.whosel{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--bg);font-size:16px;max-width:46%}
+.dono{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;color:var(--ink)}
+.dono i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.wk{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.wk li{display:flex;gap:10px;padding:6px 8px;border-radius:10px}
+.wk li.hoje{background:var(--soft);font-weight:700}
+.wk b{width:34px;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -383,7 +394,7 @@ const TYPES={
 for(const t of Object.values(TYPES))if(t.multi)t.f=[...t.tr.flatMap(([k,,,ps])=>ps.map(([p,l,d])=>[k+'_'+p,l,d])),[t.sc.k,t.sc.l,t.sc.d]];
 const PER=[['day','Hoje',()=>today()],['week','Esta semana',()=>weekStart()],['month','Este mês',()=>monthStart()],['total','No total',()=>'']];
 const S={members:{},goals:{},cheers:{}};
-let conqWho=null,missF='all',mmClosed={},boomC=null;
+let wkOpen={},conqWho=null,missF='all',mmClosed={},boomC=null;
 let db=null,mode='wait',loaded={members:false,goals:false,cheers:false},open={},view='family',editing=null,pendingRender=false;
 const LS='metas-familia-2027';
 const $=id=>document.getElementById(id);
@@ -504,7 +515,7 @@ function feed(){
  const it=[],lim=Date.now()-14*864e5,q=s=>'“'+esc(s)+'”';
  for(const g of Object.values(S.goals)){
   if(g.fam){if(g.created>lim&&S.members[g.by])it.push({t:g.created,ex:1,who:g.by,g,fam:1,txt:'criou a resolução da família '+q(g.title)});
-   for(const e of g.log||[]){if(!S.members[e.who]||(e.t||0)<lim)continue;const c=g.type==='chores'?(g.chores||[]).find(x=>x.id===e.k):null;it.push({t:e.t,ex:1,who:e.who,g,thx:e,txt:c?'fez a tarefa '+esc(c.icon)+' '+esc(c.t):'marcou '+q(g.title)+' como feito hoje'})}
+   for(const e of g.log||[]){if(!S.members[e.who]||(e.t||0)<lim)continue;const c=g.type==='chores'?(g.chores||[]).find(x=>x.id===e.k):null;it.push({t:e.t,ex:1,who:e.who,g,thx:e,txt:c?'fez a tarefa '+esc(c.icon)+' '+esc(c.t)+((c.who||{})[new Date(e.t).getDay()]&&S.members[c.who[new Date(e.t).getDay()]]&&c.who[new Date(e.t).getDay()]!==e.who?', ajudando '+esc(nameOf(c.who[new Date(e.t).getDay()])):''):'marcou '+q(g.title)+' como feito hoje'})}
    continue}
   if(!S.members[g.member])continue;
   if(g.created>lim)it.push(g.by&&S.members[g.by]?{t:g.created,ex:1,who:g.by,g,txt:'deu a missão '+q(g.title)+' para '+esc(nameOf(g.member))}:{t:g.created,ex:1,who:g.member,g,txt:'criou a meta '+q(g.title)});
@@ -604,7 +615,7 @@ function family(ms){
 }
 function person(m){
  const all=goalsOf(m.id),gs=missF==='fam'?all.filter(isMis):missF==='done'?all.filter(g=>ratio(g)>=1):all;
- let h='<div class="head"><h2 class="sr-only">Metas de '+esc(m.name)+'</h2>'+(all.length?'<div class="filt" role="group" aria-label="Filtrar missões">'+[['all','Todas'],['fam','Da família'],['done','Cumpridas']].map(([k,l])=>'<button data-a="missF" data-id="'+k+'" aria-pressed="'+(missF===k)+'">'+l+'</button>').join('')+'</div>':'')+'<div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button>'+(getMe()===m.id?'':'<button class="btn" data-a="newBadge" data-id="'+esc(m.id)+'">🏅 Dar conquista</button>')+'<button class="btn pri" data-a="newGoal">'+(getMe()&&getMe()!==m.id?'🎯 Dar missão para '+esc(m.name):'+ Nova meta')+'</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>';
+ let h='<div class="head"><h2 class="sr-only">Metas de '+esc(m.name)+'</h2>'+(all.length?'<div class="filt" role="group" aria-label="Filtrar missões">'+[['all','Todas'],['fam','Da família'],['done','Cumpridas']].map(([k,l])=>'<button data-a="missF" data-id="'+k+'" aria-pressed="'+(missF===k)+'">'+l+'</button>').join('')+'</div>':'')+'<div class="acts"><button class="link" data-a="editMember" data-id="'+esc(m.id)+'">Editar pessoa</button>'+(getMe()===m.id?'':'<button class="btn" data-a="newBadge" data-id="'+esc(m.id)+'">🏅 Dar conquista</button>')+'<button class="btn pri" data-a="newGoal">'+(getMe()&&getMe()!==m.id?'🎯 Dar missão para '+esc(m.name):'+ Nova meta')+'</button></div></div><div class="pcard" style="--c:'+esc(m.color)+'">'+meter(m.id,1)+'</div>'+todayChores(m.id);
  if(all.length&&!gs.length)return h+'<p class="tip">'+(missF==='fam'?'Nenhuma missão dada pela família ainda.':'Nenhuma missão cumprida ainda. Bora!')+'</p>';
  if(!gs.length)return h+'<div class="empty" style="--c:'+esc(m.color)+'"><h2 style="font-size:24px">Qual é a primeira meta?</h2><p>Escolha um ponto de partida. Cada tipo de meta abre as suas micro metas: vezes por semana, km de corrida, páginas por dia, valor por mês, notas da escola, questões e simulados do cursinho ou passos.</p><div class="starts">'+
   [['habit','Fazer academia'],['run','Correr 5 km'],['reading','Ler um livro'],['money','Juntar dinheiro'],['school','Ir bem na escola'],['prep','Passar no ENEM'],['study','Estudar um idioma'],['custom','Outra meta']].map(([t,l])=>'<button class="btn" data-a="newGoal" data-type="'+t+'" data-title="'+(t==='custom'?'':l)+'">'+l+'</button>').join('')+'</div></div>';
@@ -645,10 +656,11 @@ function famSection(){const fg=famGoals();
 function famCard(g){const id=esc(g.id),me_=getMe(),ws=weekStart(),ms=monthStart(),td=today(),log=g.log||[];
  const top='<div class="gtags"><span class="pill pm">'+svgI('home',2.4,16)+'Da família</span><span class="pill">'+(g.type==='chores'?'🧹 Tarefas da casa':'🤝 Juntos')+'</span><button class="link ed" data-a="editFam" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>';
  if(g.type==='chores'){let tot=0,dn=0;
-  const rows=(g.chores||[]).map(c=>{const n=log.filter(e=>e.k===c.id&&e.d>=ws).length,w=+c.week||1;tot+=w;dn+=Math.min(n,w);
-   const tl=log.filter(e=>e.k===c.id&&e.d===td),mine=!!me_&&tl.some(e=>e.who===me_),p=Math.min(100,Math.round(n/w*100));
-   return '<li><span class="ce" aria-hidden="true">'+esc(c.icon||'✅')+'</span><div class="cm"><b>'+esc(c.t)+'</b><span class="tag">'+n+' de '+w+' esta semana'+(tl.length?' · hoje: '+esc(names([...new Set(tl.map(e=>e.who))])):'')+'</span><div class="tr"><i style="width:'+p+'%"></i></div></div><button class="mark" data-a="chore" data-id="'+id+'" data-k="'+esc(c.id)+'" aria-pressed="'+mine+'" aria-label="'+(mine?'Desmarcar ':'Marcar ')+esc(c.t)+' como feita hoje">'+(mine?'✓ Fiz':'Fiz hoje')+'</button></li>'}).join('');
-  return '<article class="card" id="g-'+id+'" style="--c:var(--red)">'+top+barHtml({l:'Esta semana',v:dn,goal:tot,txt:dn+' de '+tot+' tarefas'})+'<ul class="chores">'+rows+'</ul><p class="rule">Fez uma tarefa? Toque em “Fiz hoje”. Conta como dia com progresso na sua régua, e a família pode agradecer no mural.</p></article>'}
+  const rows=(g.chores||[]).map(c=>{const n=log.filter(e=>e.k===c.id&&e.d>=ws).length,w=+c.week||1;tot+=w;dn+=Math.min(n,w);return choreRow(g,c,n,w)}).join('');
+  const dow=new Date().getDay(),hasS=(g.chores||[]).some(c=>c.who&&Object.keys(c.who).length);
+  return '<article class="card" id="g-'+id+'" style="--c:var(--red)">'+top+barHtml({l:'Esta semana',v:dn,goal:tot,txt:dn+' de '+tot+' tarefas'})+'<ul class="chores">'+rows+'</ul><div class="row" style="justify-content:flex-start"><button class="btn" data-a="sched" data-id="'+id+'">📅 '+(hasS?'Editar a escala':'Montar a escala da semana')+'</button></div>'+
+  (hasS?'<details class="wkd" data-id="'+id+'"'+(wkOpen[g.id]?' open':'')+'><summary class="sub" style="cursor:pointer;min-height:36px">Ver a escala da semana</summary><ul class="wk">'+ORDER.map(d=>{const it=(g.chores||[]).filter(c=>(c.who||{})[d]&&S.members[c.who[d]]);return '<li'+(d===dow?' class="hoje"':'')+'><b>'+DOW[d]+'</b><span>'+(it.length?it.map(c=>esc(c.icon)+' '+esc(nameOf(c.who[d]))).join(' · '):'Livre')+'</span></li>'}).join('')+'</ul></details>':'')+
+  '<p class="rule">Fez uma tarefa? Toque em “Fiz hoje”. Conta como dia com progresso na sua régua, e a família pode agradecer no mural.</p></article>'}
  const f=g.f||{},tl=log.find(e=>e.d===td),days=from=>new Set(log.filter(e=>e.d>=from).map(e=>e.d)).size,bs=[];
  if(+f.week>0)bs.push({l:'Esta semana',v:days(ws),goal:+f.week,txt:days(ws)+' de '+f.week+(+f.week===1?' vez':' vezes')});
  if(+f.month>0)bs.push({l:'Este mês',v:days(ms),goal:+f.month,txt:days(ms)+' de '+f.month+(+f.month===1?' vez':' vezes')});
@@ -656,6 +668,25 @@ function famCard(g){const id=esc(g.id),me_=getMe(),ws=weekStart(),ms=monthStart(
  return '<article class="card" id="g-'+id+'" style="--c:var(--red)">'+top+bs.map(b=>barHtml(b)).join('')+
  '<div class="log"><button class="mark" data-a="together" data-id="'+id+'" aria-pressed="'+!!tl+'">'+(tl?'✓ Fizemos hoje':'Fizemos hoje!')+'</button>'+(tl?'<span class="tag">marcado por '+esc(nameOf(tl.who))+'</span>':'')+'</div>'+
  (st.length?'<p class="sub">Passos · '+st.filter(x=>x.done).length+' de '+st.length+'</p><ul class="steps">'+st.map((x,i)=>'<li class="'+(x.done?'ok':'')+'"><input type="checkbox" id="st-'+id+'-'+i+'" data-a="step" data-id="'+id+'" data-i="'+i+'"'+(x.done?' checked':'')+'><label for="st-'+id+'-'+i+'">'+esc(x.t)+'</label></li>').join('')+'</ul>':'')+'</article>'}
+const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DOWL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],ORDER=[1,2,3,4,5,6,0];
+const ownerToday=c=>{const w=(c.who||{})[new Date().getDay()];return S.members[w]?w:null};
+function choreRow(g,c,n,w,forMid){const id=esc(g.id),me_=getMe(),td=today(),tl=(g.log||[]).filter(e=>e.k===c.id&&e.d===td),ow=ownerToday(c);
+ const mine=!!me_&&tl.some(e=>e.who===me_),p=Math.min(100,Math.round(n/w*100));
+ const who=ow?'<span class="dono" style="--c:'+esc(colorOf(ow))+'"><i></i>Hoje: '+(ow===me_?'você':esc(nameOf(ow)))+'</span>':'<span class="tag">Hoje: qualquer um</span>';
+ let btn;if(forMid&&forMid!==me_){btn='<span class="tag">'+(tl.some(e=>e.who===forMid)?'✓ Feito':tl.length?'✓ Feito por '+esc(names([...new Set(tl.map(e=>e.who))])):'Ainda não')+'</span>'}
+ else btn='<button class="mark" data-a="chore" data-id="'+id+'" data-k="'+esc(c.id)+'" aria-pressed="'+mine+'" aria-label="'+(mine?'Desmarcar ':'Marcar ')+esc(c.t)+' como feita hoje">'+(mine?'✓ Fiz':'Fiz hoje')+'</button>';
+ return '<li><span class="ce" aria-hidden="true">'+esc(c.icon||'✅')+'</span><div class="cm"><b>'+esc(c.t)+'</b>'+who+'<span class="tag">'+n+' de '+w+' esta semana'+(tl.length?' · feito hoje por '+esc(names([...new Set(tl.map(e=>e.who))])):'')+'</span><div class="tr"><i style="width:'+p+'%"></i></div></div>'+btn+'</li>'}
+function todayChores(mid){const d=new Date().getDay(),ws=weekStart(),td=today(),out=[];
+ for(const g of famGoals())if(g.type==='chores')for(const c of g.chores||[])if((c.who||{})[d]===mid)out.push([g,c]);
+ if(!out.length)return '';const done=out.filter(([g,c])=>(g.log||[]).some(e=>e.k===c.id&&e.d===td)).length;
+ return '<section class="shelf"><div class="mh"><b>'+(mid===getMe()?'SUAS TAREFAS DE HOJE':'TAREFAS DE HOJE DE '+esc(nameOf(mid)).toUpperCase())+'</b><span class="pts">'+done+' de '+out.length+(done===out.length?' · tudo feito! 🎉':'')+'</span></div><ul class="chores">'+out.map(([g,c])=>choreRow(g,c,(g.log||[]).filter(e=>e.k===c.id&&e.d>=ws).length,+c.week||1,mid)).join('')+'</ul></section>'}
+function schedModal(gid,day){const g=S.goals[gid];if(!g)return;editing={kind:'sched',id:gid,day:day==null?new Date().getDay():+day,who:Object.fromEntries((g.chores||[]).map(c=>[c.id,{...(c.who||{})}]))};renderSched()}
+function renderSched(){const g=S.goals[editing.id],d=editing.day,ms=members();
+ openModal('<div class="shd"><span class="sic">📅</span><h2>Escala da semana</h2></div><p class="info" style="margin:0 0 12px">Escolha o dia e quem fica com cada tarefa. Quem estiver na escala vê a tarefa em Missões, em “Suas tarefas de hoje”.</p>'+
+ '<div class="days" role="tablist" aria-label="Dia da semana">'+ORDER.map(i=>'<button type="button" role="tab" aria-selected="'+(i===d)+'" data-a="schedDay" data-id="'+i+'">'+DOW[i]+'</button>').join('')+'</div>'+
+ '<form id="schf"><h3 class="sh3">'+(d===0||d===6?'No '+DOWL[d]:'Na '+DOWL[d]+'-feira')+'</h3>'+(g.chores||[]).map(c=>'<label class="chr"><span class="ce" aria-hidden="true">'+esc(c.icon||'✅')+'</span><span class="cn">'+esc(c.t)+'</span><select class="whosel" data-k="'+esc(c.id)+'" aria-label="Quem faz '+esc(c.t)+'"><option value="">Qualquer um</option>'+ms.map(m=>'<option value="'+esc(m.id)+'"'+((editing.who[c.id]||{})[d]===m.id?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label>').join('')+
+ '<div class="row" style="justify-content:flex-start"><button type="button" class="btn" data-a="schedCopy">Repetir este dia na semana toda</button><button type="button" class="btn" data-a="schedAuto">🔄 Rodízio automático</button></div>'+
+ '<div class="row"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Salvar escala</button></div></form>')}
 function famItem(x){const me_=getMe();let act='';
  if(x.thx){const ts=String(x.thx.t),T=Object.values(S.cheers).filter(c=>c.kind==='thanks'&&c.goal===x.g.id&&c.ref===ts),on=!!me_&&T.some(c=>c.from===me_);
   act=x.who===me_?(T.length?'<span class="tag">💛 '+T.length+(T.length===1?' agradecimento':' agradecimentos')+' · '+esc(names(T.map(c=>c.from)))+'</span>':''):'<button class="like" data-a="thanks" data-g="'+esc(x.g.id)+'" data-t="'+ts+'" data-w="'+esc(x.who)+'" aria-pressed="'+on+'">💛 '+(on?'Agradecido':'Valeu!')+(T.length?' · '+T.length:'')+'</button>'}
@@ -842,6 +873,10 @@ document.addEventListener('click',e=>{
  else if(a==='toggleSnd'){try{localStorage.setItem(SND,soundOn()?'off':'on')}catch(e){}render(true);if(soundOn())fanfare();toast(soundOn()?'Sons ligados.':'Sons desligados.')}
  else if(a==='newBadge'){if(!needMe())return;const to=id||conqWhoId();if(to===getMe())return toast('Conquistas são dadas pelas outras pessoas da família.');badgeModal(to)}
  else if(a==='shareBadge')shareModal(id);
+ else if(a==='sched'&&g){if(!needMe())return;schedModal(id)}
+ else if(a==='schedDay'&&editing&&editing.kind==='sched'){editing.day=+id;renderSched();setTimeout(()=>{const t=$('sheet').querySelector('[aria-selected=true]');t&&t.focus()},40)}
+ else if(a==='schedCopy'&&editing&&editing.kind==='sched'){const d=editing.day;for(const k in editing.who){const v=editing.who[k][d];for(const x of ORDER){if(v)editing.who[k][x]=v;else delete editing.who[k][x]}}toast('Copiado para todos os dias. Toque em Salvar escala.')}
+ else if(a==='schedAuto'&&editing&&editing.kind==='sched'){const ms=members(),cs=Object.keys(editing.who);if(!ms.length)return;cs.forEach((k,i)=>ORDER.forEach((d,j)=>{editing.who[k][d]=ms[(i+j)%ms.length].id}));renderSched();toast('Rodízio pronto! Confira e salve.')}
  else if(a==='newFam'){if(!needMe())return;famModal(null,{type:b.dataset.type,title:b.dataset.title})}
  else if(a==='editFam'&&g)famModal(g);
  else if(a==='chore'&&g){if(!needMe())return;const n=clone(g),k=b.dataset.k,me_=getMe(),t=today();n.log=n.log||[];const i=n.log.findIndex(e=>e.k===k&&e.d===t&&e.who===me_);
@@ -875,6 +910,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.classList.contains('whosel')&&editing&&editing.kind==='sched'){const w=editing.who[t.dataset.k]=editing.who[t.dataset.k]||{};if(t.value)w[editing.day]=t.value;else delete w[editing.day];return}
  if(t.dataset.a==='step'){const g=S.goals[t.dataset.id];if(!g)return;const n=clone(g);n.steps[+t.dataset.i].done=t.checked;put('goals',n);if(t.checked&&n.steps.every(s=>s.done))toast('Todas as micro metas concluídas!')}
  if(t.name==='gt'){editing.typed=true;$('g-fields').innerHTML=fieldsHtml(t.value)}
 });
@@ -903,11 +939,12 @@ document.addEventListener('submit',e=>{
   if(!old&&getMe()&&getMe()!==view)g.by=getMe();
   closeModal();put('goals',g);toast(old?'Meta atualizada.':g.by?'Missão enviada para '+nameOf(view)+'!':'Meta criada! Agora é só registrar o progresso.');return;
  }
+ if(f.id==='schf'){const g=S.goals[editing.id];if(!g)return closeModal();const n=clone(g);n.chores.forEach(c=>{const w=editing.who[c.id]||{};if(Object.keys(w).length)c.who=w;else delete c.who});closeModal();put('goals',n);toast('Escala salva!');return}
  if(f.id==='ff'){const title=$('f-title').value.trim();if(!title)return;const old=editing.id&&S.goals[editing.id],type=editing.type;
   const g=old?clone(old):{id:uid(),fam:1,member:getMe()||'',by:getMe()||'',type,log:[],steps:[],created:Date.now()};g.title=title;
   if(type==='chores'){const prev=old?old.chores||[]:[],pick=t=>(prev.find(c=>c.t===t)||{}).id||'c'+uid(),cs=[];
-   $('sheet').querySelectorAll('input[name=ch]:checked').forEach(cb=>{const[ic,t]=CHORES[+cb.value];cs.push({id:pick(t),t,icon:ic,week:Math.max(1,Math.round(+$('chw-'+cb.value).value)||1)})});
-   $('ch-other').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>{const o=prev.find(c=>c.t===t);cs.push({id:pick(t),t,icon:'✅',week:o?o.week:2})});
+   $('sheet').querySelectorAll('input[name=ch]:checked').forEach(cb=>{const[ic,t]=CHORES[+cb.value];const o=prev.find(c=>c.t===t);cs.push({id:pick(t),t,icon:ic,week:Math.max(1,Math.round(+$('chw-'+cb.value).value)||1),...(o&&o.who?{who:o.who}:{})})});
+   $('ch-other').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>{const o=prev.find(c=>c.t===t);cs.push({id:pick(t),t,icon:'✅',week:o?o.week:2,...(o&&o.who?{who:o.who}:{})})});
    if(!cs.length)return toast('Escolha pelo menos uma tarefa.');g.chores=cs}
   else{g.f={};const w=+$('fw').value,m=+$('fm').value;if(w>0)g.f.week=w;if(m>0)g.f.month=m;const prev=old?old.steps||[]:[];g.steps=$('f-steps').value.split('\n').map(x=>x.trim()).filter(Boolean).map(t=>({t,done:!!(prev.find(p=>p.t===t)||{}).done}))}
   closeModal();put('goals',g);toast(old?'Resolução atualizada.':'Resolução da família criada!');return}
@@ -930,7 +967,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cele').hidde
 $('boom-x').addEventListener('click',closeBoom);
 $('boom-like').addEventListener('click',()=>{const c=boomC;if(!c||!needMe()||c.from===getMe())return;const g=goalsOf(c.from).slice(-1)[0];
  if(g){put('cheers',{id:'c_'+uid(),goal:g.id,from:getMe(),kind:'comment',text:'Parabéns pelo super! 🎉',at:Date.now()});toast('Parabéns enviado para '+nameOf(c.from)+'!')}else toast(nameOf(c.from)+' ainda não tem metas para receber parabéns.');closeBoom()});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mm')){if(d.open)delete mmClosed[d.dataset.id];else mmClosed[d.dataset.id]=1}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('wkd'))wkOpen[d.dataset.id]=d.open;
+ if(d.classList&&d.classList.contains('mm')){if(d.open)delete mmClosed[d.dataset.id];else mmClosed[d.dataset.id]=1}},true);
 $('view').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},0));
 
 /* ---------- início ---------- */
