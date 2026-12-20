@@ -313,6 +313,20 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .tiles .shl{min-height:40px;padding:4px 8px;font-size:14px}
 .wa{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .cele-in .row{justify-content:center}
+.famres{margin-bottom:36px}
+.chores{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.chores li{display:flex;gap:10px;align-items:center}
+.ce{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.cm{flex:1;display:grid;gap:2px}.cm b{line-height:1.2}.cm .tr{height:8px;margin-top:2px}
+.chores .mark{padding:0 10px;flex:none;min-width:92px}
+.chl{border:0;padding:0;margin:0;display:grid;gap:6px}
+.chl legend{font-weight:600;margin-bottom:8px;padding:0}
+.sheet label.chr{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:600}
+.chr input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.chr .ce{width:36px;height:36px;font-size:19px}
+.chr .cn{flex:1}
+.sheet .chr input[type=number]{width:68px;min-height:40px;padding:6px 8px}
+.chr:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -489,6 +503,9 @@ function social(g){
 function feed(){
  const it=[],lim=Date.now()-14*864e5,q=s=>'“'+esc(s)+'”';
  for(const g of Object.values(S.goals)){
+  if(g.fam){if(g.created>lim&&S.members[g.by])it.push({t:g.created,ex:1,who:g.by,g,fam:1,txt:'criou a resolução da família '+q(g.title)});
+   for(const e of g.log||[]){if(!S.members[e.who]||(e.t||0)<lim)continue;const c=g.type==='chores'?(g.chores||[]).find(x=>x.id===e.k):null;it.push({t:e.t,ex:1,who:e.who,g,thx:e,txt:c?'fez a tarefa '+esc(c.icon)+' '+esc(c.t):'marcou '+q(g.title)+' como feito hoje'})}
+   continue}
   if(!S.members[g.member])continue;
   if(g.created>lim)it.push(g.by&&S.members[g.by]?{t:g.created,ex:1,who:g.by,g,txt:'deu a missão '+q(g.title)+' para '+esc(nameOf(g.member))}:{t:g.created,ex:1,who:g.member,g,txt:'criou a meta '+q(g.title)});
   for(const e of g.log||[]){const t=e.t||Date.parse(e.d+'T12:00');if(t<lim)continue;
@@ -501,7 +518,7 @@ function feed(){
  it.sort((a,b)=>b.t-a.t);
  const list=it.slice(0,30);
  return '<section class="mural"><h2>Mural da família</h2><p>O que cada um fez nos últimos 14 dias. Curta e deixe um incentivo!</p>'+
- (list.length?'<ul class="feed">'+list.map(x=>x.sh?shareItem(x):x.bd?'<li class="bdg" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.to)+'">Ver conquistas</button></div></div></li>':x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
+ (list.length?'<ul class="feed">'+list.map(x=>x.thx||x.fam?famItem(x):x.sh?shareItem(x):x.bd?'<li class="bdg" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.to)+'">Ver conquistas</button></div></div></li>':x.sup?'<li class="sup" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span><button class="link" data-a="view" data-id="'+esc(x.who)+'">Ver metas</button></div></div></li>':'<li style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,x.ex)+'</span>'+(x.c?'':likeBtn(x.g.id))+'<button class="link" data-a="goto" data-id="'+esc(x.g.id)+'">'+(x.c?'Responder':'Incentivar')+'</button></div></div></li>').join('')+'</ul>':'<p class="tip">Ainda não há atividade. Quando alguém registrar progresso, aparece aqui.</p>')+'</section>';
 }
 function shareItem(x){const c=x.sh,bd=x.bd2,me_=getMe(),cl=Object.values(S.cheers).filter(k=>k.kind==='clap'&&k.share===c.id),on=!!me_&&cl.some(k=>k.from===me_);
  return '<li class="shr" style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div style="flex:1"><p><b>'+esc(nameOf(x.who))+'</b> compartilhou '+(bd.to===x.who?'uma conquista':'a conquista de '+esc(nameOf(bd.to)))+'</p>'+
@@ -510,11 +527,11 @@ function shareItem(x){const c=x.sh,bd=x.bd2,me_=getMe(),cl=Object.values(S.cheer
 const MAXE=20;
 const ownerOf=c=>c.to||(S.goals[c.goal]||{}).member;
 function lastSuper(mid){return Object.values(S.cheers).filter(c=>c.kind==='super'&&c.from===mid).reduce((a,c)=>Math.max(a,c.at||0),0)}
-function progDays(mid,since){const d=new Set();for(const g of Object.values(S.goals)){if(g.member!==mid)continue;
+function progDays(mid,since){const d=new Set();for(const g of Object.values(S.goals)){if(g.fam){for(const e of g.log||[])if(e.who===mid&&(e.t||0)>since)d.add(e.d);continue}if(g.member!==mid)continue;
  for(const e of g.log||[])if((e.t||Date.parse(e.d+'T12:00'))>since)d.add(e.d);
  for(const x of g.scores||[])if((x.at||Date.parse(x.d+'T12:00'))>since)d.add(x.d);}return d}
 function energy(mid){const since=lastSuper(mid);let e=progDays(mid,since).size;
- for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'||c.kind==='clap'?1:c.kind==='comment'?2:c.kind==='badge'?3:0;
+ for(const c of Object.values(S.cheers))if(c.at>since&&c.from!==mid&&ownerOf(c)===mid)e+=c.kind==='like'||c.kind==='clap'||c.kind==='thanks'?1:c.kind==='comment'?2:c.kind==='badge'?3:0;
  return Math.min(MAXE,e)}
 function combo(mid){const d=progDays(mid,0),x=new Date();if(!d.has(ymd(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(ymd(x))){n++;x.setDate(x.getDate()-1)}return n}
 function meter(mid,big){
@@ -538,7 +555,7 @@ function superModal(mid){
  openModal('<h2>Sua régua encheu!</h2><form id="sf"><p style="margin:0">Hora de soltar o super. Escolha ou escreva seu grito de guerra: ele vai para o mural da família.</p><div class="chips">'+['Ninguém me segura em 2027!','Rumo à meta!','Família, bora junto!','Obrigado pela força, família!'].map(t=>'<button type="button" data-a="sufill" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><label>Grito de guerra<input id="s-text" maxlength="80" required placeholder="Ex.: Ninguém me segura em 2027!"></label><div class="row"><button type="button" class="btn" data-close>Agora não</button><button class="superbtn" style="animation:none">Soltar!</button></div></form>');
 }
 const members=()=>Object.values(S.members).sort((a,b)=>(a.created||0)-(b.created||0));
-const goalsOf=id=>Object.values(S.goals).filter(g=>g.member===id).sort((a,b)=>(a.created||0)-(b.created||0));
+const goalsOf=id=>Object.values(S.goals).filter(g=>g.member===id&&!g.fam).sort((a,b)=>(a.created||0)-(b.created||0));
 function tabsHtml(){
  return '<button data-a="view" data-id="family" aria-current="'+(view==='family')+'">Família</button>'+
  members().map(m=>'<button data-a="view" data-id="'+esc(m.id)+'" aria-current="'+(view===m.id)+'" style="--c:'+esc(m.color)+'"><span class="dot"></span>'+esc(m.name)+'</button>').join('')+
@@ -546,7 +563,7 @@ function tabsHtml(){
 }
 const ini=id=>(nameOf(id)||'?').slice(0,1).toUpperCase();
 function xpOf(mid){let x=progDays(mid,0).size*10;
- for(const c of Object.values(S.cheers)){if(c.kind==='super'&&c.from===mid)x+=50;else if(c.from!==mid&&ownerOf(c)===mid)x+=c.kind==='like'||c.kind==='clap'?5:c.kind==='comment'?10:c.kind==='badge'?30:0}
+ for(const c of Object.values(S.cheers)){if(c.kind==='super'&&c.from===mid)x+=50;else if(c.from!==mid&&ownerOf(c)===mid)x+=c.kind==='like'||c.kind==='clap'||c.kind==='thanks'?5:c.kind==='comment'?10:c.kind==='badge'?30:0}
  return x}
 function lvlHtml(mid){const x=xpOf(mid),n=Math.floor(x/100)+1,r=x%100;
  return '<div class="lvl"><span class="nv">NV '+n+'</span><div class="xp" role="img" aria-label="'+r+' de 100 XP para o nível '+(n+1)+'"><i style="width:'+r+'%"></i></div><span class="xpn">'+x+' XP</span></div>'}
@@ -579,7 +596,7 @@ function barHtml(b,c){
 }
 function family(ms){
  if(!ms.length)return '<div class="empty"><h2>Quem vai ter metas em 2027?</h2><p>Comece adicionando as pessoas da família. Depois, cada uma escolhe suas metas e as divide em micro metas.</p><button class="btn pri" data-a="addMember">Adicionar a primeira pessoa</button></div>';
- return '<div class="head"><h2>Como a família está indo</h2></div><div class="grid">'+ms.map(m=>{
+ return famSection()+'<div class="head"><h2>Como a família está indo</h2></div><div class="grid">'+ms.map(m=>{
   const gs=goalsOf(m.id),avg=gs.length?Math.round(gs.reduce((a,g)=>a+ratio(g),0)/gs.length*100):0;
   return '<button class="card fam" data-a="view" data-id="'+esc(m.id)+'" style="--c:'+esc(m.color)+'"><div class="gh"><h3 style="margin:0">'+esc(m.name)+'</h3><span class="tag">'+gs.length+(gs.length===1?' meta':' metas')+(badgesOf(m.id).length?' · 🏅 '+badgesOf(m.id).length:'')+'</span></div>'+meter(m.id)+
   (gs.length?'<div><span class="big">'+avg+'%</span> <span class="tag">de progresso médio</span></div><div class="mini">'+gs.map(g=>{const p=Math.round(ratio(g)*100);return '<div class="bar"><div class="bl"><span>'+esc(g.title)+'</span><b>'+p+'%</b></div><div class="tr"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>':'<p class="info" style="margin:0">Ainda sem metas. Toque para criar.</p>')+'</button>';
@@ -619,6 +636,38 @@ function goalCard(g,m){
  '<form class="addstep" data-a="addStep" data-id="'+id+'"><input id="ns-'+id+'" placeholder="Nova micro meta" aria-label="Nova micro meta"><button class="btn">Adicionar</button></form></details>'+social(g)+'</article>';
 }
 
+/* ---------- resoluções da família ---------- */
+const CHORES=[['🍽️','Lavar a louça',7],['🐕','Passear com o cachorro',7],['🛏️','Arrumar o quarto',3],['👕','Arrumar o guarda-roupa',1],['🧸','Arrumar a bagunça',3],['🗑️','Tirar o lixo',3],['🛌','Fazer a cama',7],['🍴','Pôr e tirar a mesa',7],['🧺','Estender e dobrar a roupa',2],['🪴','Regar as plantas',2],['🧹','Varrer a casa',2],['🚿','Limpar o banheiro',1],['🛒','Ajudar nas compras',1],['🐱','Dar comida ao pet',7]];
+const famGoals=()=>Object.values(S.goals).filter(g=>g.fam).sort((a,b)=>(a.created||0)-(b.created||0));
+function famSection(){const fg=famGoals();
+ return '<section class="famres"><div class="head"><h2>Resoluções da família</h2>'+(fg.length?'<button class="btn pri" data-a="newFam">+ Resolução da família</button>':'')+'</div>'+
+ (fg.length?'<div class="grid">'+fg.map(famCard).join('')+'</div>':'<div class="empty"><p style="margin-top:0">Metas que a família cumpre junta. Comece pelas tarefas da casa: cada um marca o que fez, ganha energia e recebe um “Valeu!” no mural.</p><div class="starts"><button class="btn pri" data-a="newFam" data-type="chores">🧹 Tarefas domésticas</button><button class="btn" data-a="newFam" data-type="together" data-title="Jantar todos juntos">🍝 Jantar todos juntos</button><button class="btn" data-a="newFam" data-type="together" data-title="Passeio em família">🌳 Passeio em família</button><button class="btn" data-a="newFam" data-type="together" data-title="">Outra resolução</button></div></div>')+'</section>'}
+function famCard(g){const id=esc(g.id),me_=getMe(),ws=weekStart(),ms=monthStart(),td=today(),log=g.log||[];
+ const top='<div class="gtags"><span class="pill pm">'+svgI('home',2.4,16)+'Da família</span><span class="pill">'+(g.type==='chores'?'🧹 Tarefas da casa':'🤝 Juntos')+'</span><button class="link ed" data-a="editFam" data-id="'+id+'">Editar</button></div><h3>'+esc(g.title)+'</h3>';
+ if(g.type==='chores'){let tot=0,dn=0;
+  const rows=(g.chores||[]).map(c=>{const n=log.filter(e=>e.k===c.id&&e.d>=ws).length,w=+c.week||1;tot+=w;dn+=Math.min(n,w);
+   const tl=log.filter(e=>e.k===c.id&&e.d===td),mine=!!me_&&tl.some(e=>e.who===me_),p=Math.min(100,Math.round(n/w*100));
+   return '<li><span class="ce" aria-hidden="true">'+esc(c.icon||'✅')+'</span><div class="cm"><b>'+esc(c.t)+'</b><span class="tag">'+n+' de '+w+' esta semana'+(tl.length?' · hoje: '+esc(names([...new Set(tl.map(e=>e.who))])):'')+'</span><div class="tr"><i style="width:'+p+'%"></i></div></div><button class="mark" data-a="chore" data-id="'+id+'" data-k="'+esc(c.id)+'" aria-pressed="'+mine+'" aria-label="'+(mine?'Desmarcar ':'Marcar ')+esc(c.t)+' como feita hoje">'+(mine?'✓ Fiz':'Fiz hoje')+'</button></li>'}).join('');
+  return '<article class="card" id="g-'+id+'" style="--c:var(--red)">'+top+barHtml({l:'Esta semana',v:dn,goal:tot,txt:dn+' de '+tot+' tarefas'})+'<ul class="chores">'+rows+'</ul><p class="rule">Fez uma tarefa? Toque em “Fiz hoje”. Conta como dia com progresso na sua régua, e a família pode agradecer no mural.</p></article>'}
+ const f=g.f||{},tl=log.find(e=>e.d===td),days=from=>new Set(log.filter(e=>e.d>=from).map(e=>e.d)).size,bs=[];
+ if(+f.week>0)bs.push({l:'Esta semana',v:days(ws),goal:+f.week,txt:days(ws)+' de '+f.week+(+f.week===1?' vez':' vezes')});
+ if(+f.month>0)bs.push({l:'Este mês',v:days(ms),goal:+f.month,txt:days(ms)+' de '+f.month+(+f.month===1?' vez':' vezes')});
+ const st=g.steps||[];
+ return '<article class="card" id="g-'+id+'" style="--c:var(--red)">'+top+bs.map(b=>barHtml(b)).join('')+
+ '<div class="log"><button class="mark" data-a="together" data-id="'+id+'" aria-pressed="'+!!tl+'">'+(tl?'✓ Fizemos hoje':'Fizemos hoje!')+'</button>'+(tl?'<span class="tag">marcado por '+esc(nameOf(tl.who))+'</span>':'')+'</div>'+
+ (st.length?'<p class="sub">Passos · '+st.filter(x=>x.done).length+' de '+st.length+'</p><ul class="steps">'+st.map((x,i)=>'<li class="'+(x.done?'ok':'')+'"><input type="checkbox" id="st-'+id+'-'+i+'" data-a="step" data-id="'+id+'" data-i="'+i+'"'+(x.done?' checked':'')+'><label for="st-'+id+'-'+i+'">'+esc(x.t)+'</label></li>').join('')+'</ul>':'')+'</article>'}
+function famItem(x){const me_=getMe();let act='';
+ if(x.thx){const ts=String(x.thx.t),T=Object.values(S.cheers).filter(c=>c.kind==='thanks'&&c.goal===x.g.id&&c.ref===ts),on=!!me_&&T.some(c=>c.from===me_);
+  act=x.who===me_?(T.length?'<span class="tag">💛 '+T.length+(T.length===1?' agradecimento':' agradecimentos')+' · '+esc(names(T.map(c=>c.from)))+'</span>':''):'<button class="like" data-a="thanks" data-g="'+esc(x.g.id)+'" data-t="'+ts+'" data-w="'+esc(x.who)+'" aria-pressed="'+on+'">💛 '+(on?'Agradecido':'Valeu!')+(T.length?' · '+T.length:'')+'</button>'}
+ return '<li style="--c:'+esc(colorOf(x.who))+'"><span class="av" aria-hidden="true">'+esc(ini(x.who))+'</span><div><p><b>'+esc(nameOf(x.who))+'</b> '+x.txt+'</p><div class="fa"><span class="tag">'+when(x.t,1)+'</span>'+act+'</div></div></li>'}
+function famModal(g,preset){const type=g?g.type:(preset&&preset.type)||'chores';editing={kind:'fam',id:g&&g.id,type};
+ const cs=g&&type==='chores'?g.chores||[]:null,have=t=>cs&&cs.find(c=>c.t===t);let body;
+ if(type==='chores')body='<fieldset class="chl"><legend>Quais tarefas? Quantas vezes por semana?</legend>'+CHORES.map(([ic,t,w],i)=>{const h=have(t),on=cs?!!h:i<5;
+  return '<label class="chr"><input type="checkbox" name="ch" value="'+i+'"'+(on?' checked':'')+'><span class="ce" aria-hidden="true">'+ic+'</span><span class="cn">'+t+'</span><input type="number" min="1" max="21" inputmode="numeric" id="chw-'+i+'" value="'+(h?h.week:w)+'" aria-label="Vezes por semana: '+t+'"></label>'}).join('')+
+  '</fieldset><label>Outras tarefas (uma por linha)<textarea id="ch-other" placeholder="Ex.: Lavar o carro&#10;Dar banho no cachorro">'+esc(cs?cs.filter(c=>!CHORES.some(x=>x[1]===c.t)).map(c=>c.t).join('\n'):'')+'</textarea></label>';
+ else{const f=g&&g.f||{};body='<div class="micro"><h3>Quantas vezes?</h3><div class="two"><label>Vezes por semana<input id="fw" type="number" min="0" inputmode="numeric" value="'+esc(g?(f.week!=null?f.week:''):1)+'"></label><label>Vezes por mês<input id="fm" type="number" min="0" inputmode="numeric" value="'+esc(g&&f.month!=null?f.month:'')+'"></label></div></div><label>Passos (opcional, um por linha)<textarea id="f-steps" placeholder="Ex.: Escolher o lugar&#10;Combinar o dia">'+esc(g?(g.steps||[]).map(x=>x.t).join('\n'):'')+'</textarea></label>'}
+ openModal('<div class="shd"><span class="sic">'+svgI('home',2.4,24)+'</span><h2>'+(g?'Editar resolução':type==='chores'?'Tarefas domésticas':'Resolução da família')+'</h2></div><p class="info" style="margin:0 0 12px">Vale para todo mundo: qualquer pessoa da família pode marcar o que fez.</p><form id="ff"><label>Nome<input id="f-title" required maxlength="80" value="'+esc(g?g.title:preset&&preset.title!=null?preset.title:type==='chores'?'Tarefas da casa em dia':'')+'" placeholder="Ex.: Jantar todos juntos"></label>'+body+
+ '<div class="row">'+(g?'<button type="button" class="btn danger" id="f-del" style="margin-right:auto">Excluir</button>':'')+'<button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">'+(g?'Salvar':'Criar resolução')+'</button></div></form>')}
 /* ---------- estilos ---------- */
 const EST='metas-familia-estilo';
 const ESTILOS={
@@ -774,7 +823,7 @@ function setType(type){
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
  if(e.target===$('modal')||e.target.closest('[data-close]'))return closeModal();
- const del=e.target.closest('#m-del,#g-del');
+ const del=e.target.closest('#m-del,#g-del,#f-del');
  if(del){
   if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Toque de novo para confirmar';return}
   if(del.id==='m-del'){const id=editing.id;goalsOf(id).forEach(g=>{Object.values(S.cheers).filter(c=>c.goal===g.id).forEach(c=>drop('cheers',c.id));drop('goals',g.id)});drop('members',id);view='family';toast('Pessoa removida.')}
@@ -793,6 +842,14 @@ document.addEventListener('click',e=>{
  else if(a==='toggleSnd'){try{localStorage.setItem(SND,soundOn()?'off':'on')}catch(e){}render(true);if(soundOn())fanfare();toast(soundOn()?'Sons ligados.':'Sons desligados.')}
  else if(a==='newBadge'){if(!needMe())return;const to=id||conqWhoId();if(to===getMe())return toast('Conquistas são dadas pelas outras pessoas da família.');badgeModal(to)}
  else if(a==='shareBadge')shareModal(id);
+ else if(a==='newFam'){if(!needMe())return;famModal(null,{type:b.dataset.type,title:b.dataset.title})}
+ else if(a==='editFam'&&g)famModal(g);
+ else if(a==='chore'&&g){if(!needMe())return;const n=clone(g),k=b.dataset.k,me_=getMe(),t=today();n.log=n.log||[];const i=n.log.findIndex(e=>e.k===k&&e.d===t&&e.who===me_);
+  if(i>=0)n.log.splice(i,1);else{n.log.push({d:t,k,who:me_,v:1,t:Date.now()});const c=(g.chores||[]).find(c=>c.id===k);toast('Valeu! '+(c?c.icon+' '+c.t:'Tarefa')+' feita.')}put('goals',n)}
+ else if(a==='together'&&g){if(!needMe())return;const n=clone(g),t=today();n.log=n.log||[];const i=n.log.findIndex(e=>e.d===t);
+  if(i>=0){if(n.log[i].who!==getMe())return toast('Já foi marcado hoje por '+nameOf(n.log[i].who)+'.');n.log.splice(i,1)}else{n.log.push({d:t,who:getMe(),v:1,t:Date.now()});toast('Que bom! Marcado para a família.')}put('goals',n)}
+ else if(a==='thanks'){if(!needMe())return;const gid=b.dataset.g,ts=b.dataset.t,who=b.dataset.w;if(who===getMe())return toast('O “Valeu!” é para as tarefas dos outros.');const k='thx_'+gid+'_'+ts+'_'+getMe();
+  if(S.cheers[k]){drop('cheers',k);render(true)}else{put('cheers',{id:k,kind:'thanks',goal:gid,ref:ts,to:who,from:getMe(),at:Date.now()});toast('Valeu enviado: +1 de energia para '+nameOf(who)+'!')}}
  else if(a==='clap'){if(!needMe())return;const sh=S.cheers[id];if(!sh)return;const k='clap_'+id+'_'+getMe(),bd=S.cheers[sh.badge];if(bd&&bd.to===getMe())return toast('Os parabéns são para as conquistas dos outros.');if(S.cheers[k]){drop('cheers',k);render(true)}else{put('cheers',{id:k,kind:'clap',share:id,from:getMe(),to:bd?bd.to:sh.from,at:Date.now()});if(bd&&bd.to!==getMe())toast('Parabéns enviado: +1 de energia para '+nameOf(bd.to)+'!')}}
  else if(a==='delShare'){const c=S.cheers[id];if(c&&c.from===getMe()){Object.values(S.cheers).filter(k=>k.kind==='clap'&&k.share===id).forEach(k=>drop('cheers',k.id));drop('cheers',id);render(true);toast('Tirado do mural.')}}
  else if(a==='delBadge'){const c=S.cheers[id];if(c&&c.from===getMe()){sharesOf(id).forEach(sh=>{Object.values(S.cheers).filter(k=>k.kind==='clap'&&k.share===sh.id).forEach(k=>drop('cheers',k.id));drop('cheers',sh.id)});drop('cheers',id);render(true);toast('Conquista removida.')}}
@@ -846,6 +903,14 @@ document.addEventListener('submit',e=>{
   if(!old&&getMe()&&getMe()!==view)g.by=getMe();
   closeModal();put('goals',g);toast(old?'Meta atualizada.':g.by?'Missão enviada para '+nameOf(view)+'!':'Meta criada! Agora é só registrar o progresso.');return;
  }
+ if(f.id==='ff'){const title=$('f-title').value.trim();if(!title)return;const old=editing.id&&S.goals[editing.id],type=editing.type;
+  const g=old?clone(old):{id:uid(),fam:1,member:getMe()||'',by:getMe()||'',type,log:[],steps:[],created:Date.now()};g.title=title;
+  if(type==='chores'){const prev=old?old.chores||[]:[],pick=t=>(prev.find(c=>c.t===t)||{}).id||'c'+uid(),cs=[];
+   $('sheet').querySelectorAll('input[name=ch]:checked').forEach(cb=>{const[ic,t]=CHORES[+cb.value];cs.push({id:pick(t),t,icon:ic,week:Math.max(1,Math.round(+$('chw-'+cb.value).value)||1)})});
+   $('ch-other').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>{const o=prev.find(c=>c.t===t);cs.push({id:pick(t),t,icon:'✅',week:o?o.week:2})});
+   if(!cs.length)return toast('Escolha pelo menos uma tarefa.');g.chores=cs}
+  else{g.f={};const w=+$('fw').value,m=+$('fm').value;if(w>0)g.f.week=w;if(m>0)g.f.month=m;const prev=old?old.steps||[]:[];g.steps=$('f-steps').value.split('\n').map(x=>x.trim()).filter(Boolean).map(t=>({t,done:!!(prev.find(p=>p.t===t)||{}).done}))}
+  closeModal();put('goals',g);toast(old?'Resolução atualizada.':'Resolução da família criada!');return}
  if(f.id==='shf'){const bid=editing.id,t=$('sh-msg').value.trim();if(!S.cheers[bid])return closeModal();const c={id:'sh_'+uid(),kind:'share',badge:bid,from:getMe(),at:Date.now()};if(t)c.text=t;closeModal();put('cheers',c);toast('Conquista compartilhada no mural da família!');return}
  if(f.id==='bf'){
   const title=$('b-title').value.trim();if(!title)return;const to=editing.id;
