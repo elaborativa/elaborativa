@@ -205,6 +205,7 @@ h2{font:700 clamp(24px,3.6vw,36px)/1.1 var(--fd);margin:0}
 .cele-c{position:absolute;inset:0;pointer-events:none}
 .cele-c i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+#status:not(:empty){background:#fff4d6;color:#5a3b00;border:2px solid #f0b400;border-radius:14px;padding:10px 14px;font-weight:600}
 /* ---------- estilos escolhidos por cada pessoa ---------- */
 :root[data-estilo]{color-scheme:light;--card:#fff}
 :root[data-estilo=tangerina]{--bg:#FFF6EA;--ink:#22163D;--soft:#FFEBD3;--line:#F1DFC8;--mute:#665a78;--red:#FF7A1A;--deep:#22163D;--sun:#FFC800;--hbg:#FF7A1A;--hink:#22163D;--tabcur:#fff;--onred:#22163D}
@@ -420,7 +421,7 @@ function toast(t){const el=$('toast');el.textContent=t;clearTimeout(toast.t);toa
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.members=j.members||{};S.goals=j.goals||{};S.cheers=j.cheers||{}}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 const chain={};
-function write(k,fn){chain[k]=(chain[k]||Promise.resolve()).then(fn).catch(()=>toast('Não foi possível salvar. Peça ao dono do app acesso para editar.'))}
+function write(k,fn){chain[k]=(chain[k]||Promise.resolve()).then(fn).catch(()=>{const m='⚠️ O que você fez não foi salvo para a família: sua conta ainda não tem permissão para editar este app. Peça a quem criou o app para te adicionar como editor(a) em Compartilhar.';$('status').textContent=m;$('status').classList.add('warn');toast('Não foi salvo. Veja o aviso no topo.')})}
 function put(col,obj){S[col][obj.id]=obj;render(true);if(mode==='db')write(col+'/'+obj.id,()=>db.doc(col+'/'+obj.id).set(obj));else saveLocal()}
 function drop(col,id){delete S[col][id];if(mode==='db')write(col+'/'+id,()=>db.doc(col+'/'+id).delete());else saveLocal()}
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -973,7 +974,7 @@ $('view').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)rende
 
 /* ---------- início ---------- */
 function useLocal(note){mode='local';loadLocal();$('status').textContent=note;render(true)}
-const timer=setTimeout(()=>{if(mode==='wait')useLocal('As metas estão sendo salvas só neste aparelho. Abra pelo link do app para compartilhar com a família.')},10000);
+const timer=setTimeout(()=>{if(mode==='wait')useLocal('⚠️ As metas estão sendo salvas só neste aparelho e a família não vai vê-las. Entre na sua conta Claude e abra o app pelo link para compartilhar com a família.')},10000);
 function sub(col){
  db.collection(col).onSnapshot(snap=>{
   const o={};for(const d of snap.docs){const v=d.data();if(v&&v.id)o[v.id]=v}
@@ -985,8 +986,8 @@ renderHeader();
  try{
   const d=window.claude&&await window.claude.use('db');
   if(d){clearTimeout(timer);db=d;mode='db';loaded={members:false,goals:false,cheers:false};S.members={};S.goals={};S.cheers={};$('status').textContent='';render(true);sub('members');sub('goals');sub('cheers')}
-  else if(mode==='wait'){clearTimeout(timer);useLocal('As metas estão sendo salvas só neste aparelho.')}
- }catch(err){clearTimeout(timer);if(mode==='wait')useLocal('As metas estão sendo salvas só neste aparelho.')}
+  else if(mode==='wait'){clearTimeout(timer);useLocal('⚠️ As metas estão sendo salvas só neste aparelho e a família não vai vê-las. Entre na sua conta Claude e abra o app pelo link.')}
+ }catch(err){clearTimeout(timer);if(mode==='wait')useLocal('⚠️ As metas estão sendo salvas só neste aparelho e a família não vai vê-las. Entre na sua conta Claude e abra o app pelo link.')}
 })();
 }
 </script>
